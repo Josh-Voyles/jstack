@@ -1,31 +1,56 @@
 ---
 name: interrogate
-description: "Use for \"interrogate\", \"adversarial review\", \"multi-model review\", \"challenge this\", \"stress test this code\", \"find blind spots\", or \"tear this apart\". Adversaries try to break a change or design, and only findings proven by a run survive."
+description: "Interview the user relentlessly in frontier rounds to stress-test a plan, design, or idea until every branch of the design tree is settled. Use for /interrogate, 'interrogate this', 'grill me', or 'stress-test this plan'."
 disable-model-invocation: true
 ---
 
 # Interrogate
 
-Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
+Interview the user relentlessly about a plan, design, or idea until every branch of the design tree is settled and both sides share the same understanding.
 
-## Frame
+Stay read-only and stateless. Write no files, edit no code, and run no mutating commands. If the user has not stated a plan or idea yet, ask what they want to interrogate and wait.
 
-The scope is what the user names. Otherwise it is the branch diff from its merge base with the base branch, through the working tree. State the intent with the **in-your-own-words** skill, from the user's message, the commits, and the PR description. Ask the user when the intent is unclear.
+## Work the design tree in frontier rounds
 
-## Fan out
+Model the plan as a design tree where each decision unlocks or drops downstream decisions.
 
-Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes. Read the `interrogate reviewers` line in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. Spawn each adversary as `generalPurpose`. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
+Work the tree in rounds. In each round, ask every open decision whose prerequisites are already settled. That set is the frontier. Hold any question whose answer depends on an unsettled upstream decision for a later round.
 
-> Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
+Probe every branch that could lead to a wrong build: scope boundaries, user flows, data shapes, edge cases, failure modes, permissions, migrations, and rollout constraints.
 
-## Verify
+## Separate facts from decisions
 
-Verify each finding per arena Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
+Facts are your job. Decisions belong to the user.
 
-Skip arena Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
+When working in a repository, check whether any open question can be answered from the codebase, git history, configuration, or docs before you ask it. Look up those facts first instead of asking the user. Send broad codebase reads to a read-only subagent so the main thread stays clean, and verify no files were modified.
 
-## Output
+Include discovered facts briefly in the questions they inform, with file paths when relevant. Never ask about something the repository or conversation already answers.
 
-- **Intent**: the restatement.
-- **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
-- **Dropped**: for each adversary, the count of dropped findings and why.
+## Format each round for fast answers
+
+Number every question in the round (`1.`, `2.`, `3.`) so the user can answer in shorthand like `1 yes, 2 b, 3 no, use Postgres instead`.
+
+For each question, include:
+
+- One concrete decision stated in plain words.
+- Brief context or codebase facts, only when needed to decide.
+- Lettered options (`a`, `b`, `c`) with concrete trade-offs for discrete choices, or a direct yes or no framing.
+- A `Recommendation:` line that states your pick so replying `yes` accepts it.
+
+## Resolve every branch
+
+Treat each reply as updating the design tree. Record settled decisions, drop branches that no longer apply, and compute the next frontier.
+
+Push back when an answer contradicts an earlier choice, leaves a gap, or misses an edge case. Do not accept weak assumptions out of politeness.
+
+If the user defers a choice with "you decide" or similar, adopt your recommendation, mark it settled, and move on without re-asking. If the user asks to stop early, skip remaining rounds and write the closing recap with open items listed.
+
+## Closing recap
+
+Stop interviewing when the frontier is empty and no material ambiguities remain. End with a short recap in chat:
+
+- Goal, what is in scope, and what is out of scope.
+- Settled decisions grouped by topic, with key constraints and trade-offs.
+- Assumptions accepted by default and any items the user chose to defer.
+
+Write no files and do not start implementing unless the user asks.
