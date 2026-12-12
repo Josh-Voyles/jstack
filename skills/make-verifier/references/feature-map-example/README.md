@@ -19,19 +19,10 @@ Maintained index for verifying user-facing behavior of Notes. Read baseline prec
 
 ## IaC / CLI verifier snippet (offline)
 
-For non-UI repos (CDK, Ansible, Bash/Python CLIs), use the same map and follow the [local offline gate](../../../dev-mode/references/safety-gates.md#local-offline).
+For a homelab reverse proxy, follow the [local offline gate](../../../dev-mode/references/safety-gates.md#local-offline).
 
-- **Preconditions:** use a runner with egress denied and no ambient credential stores. Set `SCRATCH_ROOT` to a scoped private writable directory. For CDK, set `STACK` and `BASELINE` to the scoped stack name and the path to its saved local template.
-- **Doctor:** verify offline isolation and pinned local tool versions (`cdk --version`, `ansible-lint --version`, `bats --version`).
-- **Drive & Observe:** for CDK, run the real commands in a clean environment with a new private home and output directory:
-
-```bash
-OUT_DIR="$(mktemp -d "${SCRATCH_ROOT:?set the private scratch path}/iac-verify.XXXXXX")" &&
-env -i PATH="$PATH" HOME="$OUT_DIR" TMPDIR="$OUT_DIR" AWS_EC2_METADATA_DISABLED=true \
-  cdk synth --strict --no-lookups --output "$OUT_DIR/cdk.out" "${STACK:?set the scoped stack}" &&
-test -f "${BASELINE:?set the saved template path}" &&
-env -i PATH="$PATH" HOME="$OUT_DIR" TMPDIR="$OUT_DIR" AWS_EC2_METADATA_DISABLED=true \
-  cdk diff --app "$OUT_DIR/cdk.out" --no-lookups --method=template --template "$BASELINE" "$STACK"
-```
-
-Missing context blocks synth; a missing baseline blocks the diff. Label external consumers you did not check as unverified. Use the same isolation for `Template.fromStack` and `cdk-nag` assertions, Ansible `--syntax-check` or Molecule idempotence (`changed=0`) with local fixtures, or `bats --formatter tap`. Keep evidence in the named artifacts path before removing the scratch directory. Protected context, templates, and reports still follow [Data hygiene](../../../dev-mode/references/safety-gates.md#data-hygiene).
+- **Preconditions:** use synthetic hosts and private output in a disposable runner. Deny external traffic and exclude real credentials.
+- **Doctor:** confirm the renderer, proxy binary, and fixture inventory are available.
+- **Drive:** render the candidate configuration twice. Compare the outputs for drift and diff against the saved baseline. Run the proxy's syntax check on the candidate.
+- **Observe:** verify that only the intended route changed. If a local backend is available, send a request and check which handler receives it. Otherwise report routing behavior as unverified.
+- **Cleanup:** keep the redacted diff and check results. Remove only the test files and processes this run created.

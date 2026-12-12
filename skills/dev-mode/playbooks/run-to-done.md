@@ -1,13 +1,10 @@
 ### Run to done
 
-**You own the exit condition. Define done, then drive to it without stopping.**
+Use for one unattended task. For a queue, use [PR autopilot](pr-autopilot.md). Follow [Unattended work](../references/safety-gates.md#unattended-work) throughout.
 
-1. State the exit condition as a checkable predicate before the first iteration (tests green, repro fixed, pixel-diff zero, offline infra gates passing). Use this playbook for a single unattended task; a queue of independent CRs or PRs belongs to [PR autopilot](./pr-autopilot.md). Keep all **Always pause** and data hygiene rules intact throughout the run (see [Safety Gates](../references/safety-gates.md)).
-2. Pick the iteration mechanism. When the harness offers a built-in loop or schedule mechanism, use it; otherwise drive an explicit iteration loop until the predicate holds. An event to watch (CI, a merge, a ref advancing) gets a background watcher subagent that wakes you on the event, with a time-based fallback. No event gets a fixed-interval heartbeat sized to when the result is worth re-checking.
-3. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, commits if it advanced, discards changes that didn't help. Belt-and-suspenders that "might help" gets reverted, not left to ride.
-   Sequence the work via the [**sequence-verifiable-units**](../references/principles/sequence-verifiable-units.md) principle, verifying each unit before the next instead of batching checks at the end.
-4. Mid-run discoveries that support the goal are yours. Address broken skills, related bugs, flaky verifiers, review noise, tooling failures, orphaned follow-ups, and fixable drift yourself via `dev-mode`. Put out-of-band fixes in their own PR. Do not park reversible work for the human or invoke interactive question tools. Surface only irreversible actions, genuine product or preference calls no experiment can settle, or a real dead end. Keep the predicate as the main drive, and return to it after each side fix.
-5. Checkpoint every iteration via the **paper-trail** skill, a row for what changed and whether the predicate moved.
-6. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
+1. State the finish condition, allowed workspace and writes, and a time or attempt limit before starting. For example: “The parser accepts the new format and the old fixtures still pass. Local work only, at most five attempts.” Use the caller's limit when given.
+2. Use an isolated workspace for writes. Check the starting state and choose the smallest local check that distinguishes success from failure. Keep the run local by default. A permitted disposable emulator counts as local only with external access blocked.
+3. Make one scoped change and recheck. Keep progress, undo only your own unsuccessful edits, and commit only when authorized. Log the outcome via [paper-trail](../../paper-trail/SKILL.md) if file writes are allowed. Record unrelated issues for later instead of opening side projects.
+4. Enforce the [stop conditions](../references/safety-gates.md#unattended-work) across all attempts. If a requirement is blocked, finish independent checks within budget and hand off. Never loop on missing permissions or inputs. Cancel any watchers you started.
 
-**Reply:** the exit condition, iterations run, what landed, what was discarded, final predicate state.
+**Reply:** result against the original finish condition, changes kept, checks run, remaining gaps, and why you stopped. Draft a PR if requested. Publishing, merging, and deployment each require separate permission.

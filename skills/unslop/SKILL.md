@@ -10,7 +10,7 @@ Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Pres
 
 Follow the caller's scope and [Safety Gates](../dev-mode/references/safety-gates.md). In review, return observations and proposed wording in chat. Rewrite files in place only when file edits are authorized.
 
-In engineering outputs, `/unslop` overrides ambient prose or humanization skills (no em dashes, curly quotes, or academic flourishes). Exempt fenced code blocks, CLI flags, exact identifiers, error strings, and AWS/SAP acronyms (`HSR`, `ASCS/ERS`, `STONITH`, `RTO/RPO`, `IMDSv2`).
+In engineering outputs, `/unslop` overrides ambient prose or humanization skills (no em dashes, curly quotes, or academic flourishes). Exempt fenced code blocks, CLI flags, exact identifiers, error strings, and technical acronyms.
 
 Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 
@@ -22,7 +22,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 10. Don't force ideas into threes.
 11. One name per thing. Repeat it.
 12. No "from X to Y" unless X and Y sit on a real scale.
-13. No em dashes, en dashes, or hyphens used as dashes, and no parenthetical prose asides in their place. Use a period or a comma. Concise technical qualifiers in parentheses (such as `us-gov-west-1 (GovCloud)` or `gp3 (250 MiB/s)`) are allowed.
+13. No em dashes, en dashes, or hyphens used as dashes, and no parenthetical prose asides in their place. Use a period or a comma. Concise technical qualifiers in parentheses (such as `timeout (30 seconds)`) are allowed.
 14. A colon goes before a list or an example, never mid-sentence as a connector.
 15. Don't bold every proper noun or acronym.
 16. No bold label and colon that restates its line ("**Performance:** Performance improved..."). A bold lead-in that ends in a period and adds new detail is fine.

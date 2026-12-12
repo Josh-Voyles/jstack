@@ -29,7 +29,7 @@ Ground first, then commit. Don't start execution until you can state:
 
 Once Phase A clears approval (or qualifies under the reversible/unattended rules above), decompose the approved plan into atomic, independently-landable units and begin execution. Sequence riskiest-unknown-first. Scaffold and verification come before features (the [**foundational-thinking**](../dev-mode/references/principles/foundational-thinking.md) principle).
 
-- Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
+- Capture the pre-change baseline with an existing check when possible. Build a new check only for a gap that matters to the result.
 - For one-way-door design decisions, follow [`../architect/SKILL.md`](../architect/SKILL.md) (which uses [`../war-game/SKILL.md`](../war-game/SKILL.md)). Skip it for mechanical work whose shape is already concrete. A second war-game over a settled design is over-engineering (the [**laziness-protocol**](../dev-mode/references/principles/laziness-protocol.md) principle).
 - Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the [**separate-before-serializing-shared-state**](../dev-mode/references/principles/separate-before-serializing-shared-state.md) principle). Don't over-fan.
 - Record the designed phase list in your task checklist (or inline plan) as concrete items between the Phase C and Phase D entries, then execute directly without a second redundant pause unless you hit an **Always pause** gate in [`../dev-mode/references/safety-gates.md`](../dev-mode/references/safety-gates.md) or a new scope/tradeoff surprise. Run each step under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.
@@ -44,7 +44,7 @@ Each unit is an experiment. State the hypothesis, make the smallest change, meas
 
 ## Phase D: Keep the audit trail
 
-Log the run via [`../paper-trail/SKILL.md`](../paper-trail/SKILL.md). `battle-plan` work is usually ambitious enough to commit the trail so the reviewer can read it in the PR. The trail plus the diff is what lets the human come back and trust the work.
+Log the run via [paper-trail](../paper-trail/SKILL.md) if writes are allowed. Otherwise summarize the decisions in chat. Commit the trail only when authorized.
 
 ## Phase E: Verify and hand back
 

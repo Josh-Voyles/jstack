@@ -1,7 +1,10 @@
 # Prove It Works
 
-Verify every output by checking the real thing directly: run the feature, read the actual value, inspect the diff. Proxies (file mtimes, self-reports, cached output, "it compiles") do not count. When a check fails, suspect the observation method before the system.
+Name the claim, then check the strongest evidence available within [scope](../safety-gates.md). Reuse existing checks. Stop when the evidence answers the question.
 
-For AWS, CDK, Ansible, SSM, and SAP work, follow [Safety Gates](../safety-gates.md). Start offline with no-lookup CDK synth, saved-template diffs, or local Ansible and other test fixtures. Report what remains unverified; use live reads only within the authorized scope. Live execution requires named approval, including SSM Run Command and Ansible `--check` against real inventory with or without `--diff`.
+1. **Inspect.** Trace the affected callers, configuration, and failure path. Cite exact source or a saved artifact. Distinguish deductions from observations.
+2. **Check locally.** Run the relevant test or command, replay a fixture, validate a schema, or compare generated output with a known baseline. Inspect the result, not just the exit code.
+3. **Exercise behavior when feasible.** Drive the real local feature or use an isolated emulator with synthetic inputs. State what the emulator doesn't cover. A template proves the proposed shape, not a successful rollout.
+4. **Check an environment only when needed and permitted.** Verify its identity and permissions first. Never deploy, retrieve secrets, or reach a live service just to get stronger evidence.
 
-Script the check when you can. A deterministic script that reruns the comparison beats a one-time look. Keep its output where the human can see it, and commit it only when the trail must be auditable later.
+If a tool, secret, baseline, or permission is unavailable, mark that check **blocked**, explain why without exposing sensitive values, and continue independent checks. Say what passed, failed, or remains unverified and name the smallest follow-up that would resolve it. A blocked requirement is never a pass. A successful build alone cannot prove runtime behavior.

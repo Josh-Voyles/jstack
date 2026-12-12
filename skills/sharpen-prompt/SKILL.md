@@ -13,6 +13,6 @@ I want a deeper version of this task, not a bigger one. Before rewriting it, do 
 
 Then rewrite my prompt to ask for exactly that.
 
-Have the rewritten prompt ask the agent to prototype any choice a local, offline, reversible experiment can settle (never live AWS, host, or SAP mutations; follow [`../dev-mode/references/safety-gates.md`](../dev-mode/references/safety-gates.md)) and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make.
+Have the rewritten prompt ask the agent to prototype choices a reversible local experiment can settle within [Safety Gates](../dev-mode/references/safety-gates.md) and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make.
 
 Stay read-only. Return only the analysis and rewritten prompt; do not execute the task or edit files.

@@ -7,7 +7,7 @@
 #   -b checks exact HEAD ancestry against this base commit. Default: origin/HEAD,
 #      then origin/main, origin/mainline, origin/master. Pass -b for other targets.
 #   --fetch refreshes the selected origin tracking branch (updates local refs).
-#   --forge queries GitHub PRs with gh; branch-name matches are advisory.
+#   --forge queries github.com or the configured GH_HOST; matches are advisory.
 set -euo pipefail
 
 base=""
@@ -130,8 +130,8 @@ if [[ "$forge" == yes ]]; then
 	esac
 	forge_repo="${forge_repo%/}"
 	forge_repo="${forge_repo%.git}"
-	if [[ "$origin_url" == *amazon.com* ]]; then
-		printf 'warn: GitHub PR lookup unavailable for code.amazon.com; confirm CR state separately\n' >&2
+	if [[ "${forge_repo%%/*}" != github.com && "${forge_repo%%/*}" != "${GH_HOST:-github.com}" ]]; then
+		printf 'warn: origin is not a configured GitHub host; confirm review state separately\n' >&2
 	elif [[ "$forge_repo" =~ ^[A-Za-z0-9.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] \
 		&& command -v jq >/dev/null 2>&1 && command -v gh >/dev/null 2>&1 \
 		&& prs=$(GH_PROMPT_DISABLED=1 gh pr list --repo "$forge_repo" --state all --limit 1000 \

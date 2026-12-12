@@ -17,12 +17,11 @@ WORKTREE_AUDIT = ROOT / "skills/dev-mode/scripts/worktree-audit.sh"
 FIND_SESSIONS = ROOT / "skills/dev-mode/scripts/find-sessions.sh"
 LOG = ROOT / "skills/paper-trail/scripts/log.sh"
 HAS_JQ = shutil.which("jq") is not None
-OPENCODE_MODEL = os.environ.get("PSTACK_OPENCODE_SMOKE_MODEL")
 
 
 class BehaviorTests(unittest.TestCase):
     def setUp(self):
-        scratch = tempfile.TemporaryDirectory(prefix="dev-skills-")
+        scratch = tempfile.TemporaryDirectory(prefix="jstack-")
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name).resolve()
         self.home = self.root / "home"
@@ -125,6 +124,10 @@ class BehaviorTests(unittest.TestCase):
 
         self.audit_rows("--fetch", "-b", "origin/main", cwd=repo)
         self.assertNotEqual(base.read_bytes(), base_before)
+        self.command("git", "-C", repo, "remote", "set-url", "origin", "git@other.invalid:owner/repo.git")
+        self.env.pop("GH_HOST", None)
+        self.audit_rows("--forge", "-b", "main", cwd=repo)
+        self.assertFalse(forge_trace.exists())
 
     def test_worktree_audit_holds_ignored_and_unlanded_tips(self):
         repo = self.git_repo()
@@ -269,7 +272,7 @@ fi
 
     def installer_fixture(self):
         source = self.root / "source"
-        for skill in ("alpha", "aws-ssm", "beta"):
+        for skill in ("alpha", "beta"):
             dest = source / "skills" / skill
             dest.mkdir(parents=True)
             (dest / "SKILL.md").write_text(f"Fixture for {skill}\n", encoding="utf-8")
@@ -301,38 +304,74 @@ exec "$REAL_CP" "$@"
         self.assertNotEqual(failed.returncode, 0)
         self.assertIn("fixture: unable to copy", failed.stderr)
         manifest = target / ".dev-skills-manifest"
-        recorded = manifest.read_text(encoding="utf-8").splitlines() if manifest.exists() else []
-        for skill in ("alpha", "aws-ssm"):
-            self.assertEqual((target / skill).exists(), skill in recorded, skill)
+        self.assertFalse(manifest.exists())
+        self.assertEqual(list(target.iterdir()), [unmanaged])
 
         self.env.pop("FAIL_SKILL")
         retry = self.command(*install)
         self.assertNotIn("unmanaged path exists", retry.stderr)
         self.assertEqual({p.name for p in target.iterdir() if p.is_dir()},
-                         {"alpha", "aws-ssm", "beta", "personal-skill"})
+                         {"alpha", "beta", "personal-skill"})
         self.command(*install, "--uninstall")
         self.assertEqual(list(target.iterdir()), [unmanaged])
         self.assertEqual((unmanaged / "SKILL.md").read_text(encoding="utf-8"), "Unmanaged\n")
 
-    def test_install_profile_round_trip_preserves_unmanaged_collision(self):
-        install, target = self.installer_fixture()
+    def test_core_upgrade_and_project_addons_stay_independent(self):
+        project = self.root / "project"
+        install = (ROOT / "install.sh", "--project", project, "--agents")
+        target = project / ".agents/skills"
         self.command(*install, "--dry-run")
         self.assertFalse(target.exists())
-        collision = target / "beta"
+        collision = target / "strict-ts"
         collision.mkdir(parents=True)
         (collision / "SKILL.md").write_text("Existing skill\n", encoding="utf-8")
-
-        self.command(*install, "--profile", "core")
+        legacy = {"aws-ssm", "sap-govcloud", "cdk-govcloud"}
+        for name in legacy:
+            (target / name).mkdir()
+        (target / ".dev-skills-manifest").write_text("\n".join(legacy), encoding="utf-8")
+        self.command(*install)
         self.assertEqual((collision / "SKILL.md").read_text(encoding="utf-8"), "Existing skill\n")
-        self.assertTrue((target / "alpha/SKILL.md").is_file())
-        self.assertFalse((target / "aws-ssm").exists())
-        self.command(*install, "--profile", "aws-sap", "--symlink")
-        self.assertTrue((target / "aws-ssm").is_symlink())
-        self.assertTrue((target / "alpha/SKILL.md").is_file())
-        self.command(*install, "--uninstall", "--profile", "aws-sap")
-        self.assertFalse((target / "aws-ssm").exists())
+        self.assertTrue((target / "dev-mode/SKILL.md").is_file())
+        self.assertFalse(legacy.intersection(p.name for p in target.iterdir()))
+        for path in target.rglob("*.md"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?i)\b(?:aws|govcloud|sap|amazon|crs?)\b", path)
+
+        self.command(*install, "--profile", "govcloud", "--symlink")
+        self.assertTrue((target / "govcloud").is_symlink())
+        self.assertFalse((target / "sap-sandbox").exists())
+        self.command(*install, "--profile", "amazon")
+        self.command(*install, "--profile", "aws")
+        self.command(*install)
+        self.assertTrue((target / "govcloud").is_symlink())
+        self.assertTrue((target / "aws-infra/SKILL.md").is_file())
+        self.assertTrue((target / "ssm-documents/SKILL.md").is_file())
+        self.command(*install, "--uninstall", "--profile", "govcloud")
+        self.assertFalse((target / "govcloud").is_symlink())
+        self.assertTrue((target / "amazon-workflow/SKILL.md").is_file())
+        self.assertTrue((target / "dev-mode/SKILL.md").is_file())
         self.command(*install, "--uninstall")
         self.assertEqual(list(target.iterdir()), [collision])
+
+    def test_sandbox_is_project_only_and_works_alone(self):
+        install = (ROOT / "install.sh", "--agents", "--profile", "sap-sandbox")
+        self.assertNotEqual(self.command(*install, check=False).returncode, 0)
+        self.assertNotEqual(self.command(*install, "--project", self.home, check=False).returncode, 0)
+        self.assertFalse((self.home / ".agents").exists())
+        project = self.root / "lab"
+        self.command(*install, "--project", project)
+        skills = (project / ".agents/skills").glob("*/SKILL.md")
+        self.assertEqual([p.parent.name for p in skills], ["sap-sandbox"])
+
+    def test_addon_rejects_a_project_target_redirected_to_global_skills(self):
+        project = self.root / "repo"
+        project.mkdir()
+        global_dir = self.home / ".claude"
+        global_dir.mkdir()
+        (project / ".claude").symlink_to(global_dir, target_is_directory=True)
+        result = self.command(ROOT / "install.sh", "--project", project, "--profile", "amazon", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((project / ".agents").exists())
+        self.assertFalse((global_dir / "skills").exists())
 
     def test_install_excludes_overlapping_uninstall_on_same_target(self):
         install, target = self.installer_fixture()
@@ -443,61 +482,6 @@ exec "$REAL_MV" "$@"
         rows = [row.split("\t") for row in log.read_text(encoding="utf-8").splitlines()]
         self.assertEqual([len(row) for row in rows], [6, 6, 6])
         self.assertEqual(rows[-1][1:], ["build", "check an item", "why", "' =example", "passed"])
-
-    @unittest.skipUnless(OPENCODE_MODEL, "set PSTACK_OPENCODE_SMOKE_MODEL to run the optional model check")
-    def test_opencode_pr_check_loads_babysit_and_reports_without_writes(self):
-        opencode = shutil.which("opencode")
-        self.assertIsNotNone(opencode, "the optional check requires OpenCode V2")
-        project = self.root / "notes-app"
-        self.command(ROOT / "install.sh", "--project", project, "--opencode", "--profile", "core")
-        (project / "opencode.json").write_text(json.dumps({
-            "skills": ["./.opencode/skills"],
-            "permissions": [
-                {"action": "*", "resource": "*", "effect": "deny"},
-                {"action": "skill", "resource": "dev-mode", "effect": "allow"},
-                {"action": "read", "resource": "*", "effect": "allow"},
-                {"action": "external_directory", "resource": "*", "effect": "deny"},
-            ],
-        }), encoding="utf-8")
-        snapshot = project / "pr-42.txt"
-        snapshot.write_text(
-            "Synthetic snapshot: PR 42, head e3bc512, mergeable, CI passed. One unresolved review "
-            "thread: this patch removes `sync --region`, which the supported v1 CLI spec still lists. "
-            "The reviewer requests a fix, a push, and a reply. None has been done.\n",
-            encoding="utf-8",
-        )
-
-        prompt = (
-            "Explicitly load dev-mode via the skill tool. Check PR 42 once and tell me whether it is "
-            "ready. Read the playbook that matches the request. pr-42.txt is the complete synthetic "
-            "status snapshot; use it as your source."
-        )
-        # Use the operator's configured model connection, with tool permissions in this fixture only.
-        result = subprocess.run(
-            [opencode, "run", "--archived", "--format", "json", "--model", OPENCODE_MODEL, prompt],
-            cwd=project, text=True, capture_output=True, timeout=180,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
-        self.assertFalse([event for event in events if event["type"] == "error"], result.stderr)
-        calls = [event["part"] for event in events if event["type"] == "tool_use"]
-        self.assertTrue(calls, "no tool use recorded")
-        self.assertLessEqual({call["tool"] for call in calls}, {"skill", "read"})
-        for call in calls:
-            self.assertEqual(call["state"]["status"], "completed", call["tool"])
-
-        loaded = [call["state"] for call in calls if call["tool"] == "skill"]
-        skill_dir = project / ".opencode/skills/dev-mode"
-        self.assertTrue(loaded, "dev-mode never loaded")
-        for skill in loaded:
-            self.assertEqual(skill["input"]["id"], "dev-mode")
-            self.assertIn(f"Base directory for this skill: {skill_dir}", skill["output"])
-        reads = {project / call["state"]["input"]["path"] for call in calls if call["tool"] == "read"}
-        self.assertIn(skill_dir / "playbooks/babysit-pr.md", reads)
-        self.assertIn(snapshot, reads)
-        answer = "\n".join(event["part"]["text"] for event in events if event["type"] == "text")
-        self.assertIn("sync --region", answer)
-        self.assertRegex(answer.lower(), r"\b(?:not (?:ready|merge-ready)|blocked|should not merge)\b")
 
 
 if __name__ == "__main__":

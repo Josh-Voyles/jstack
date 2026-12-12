@@ -25,7 +25,7 @@ Your context lives in two records. Your own chat history holds what you did and 
 3. Check curated artifacts before session logs. Read in-scope `.scratch/*-resume.md`, `.audit/*.tsv` or `decisions.tsv`, repo ADRs, and permitted vault sources. Skip raw transcript mining when these records establish current state.
 4. Search the workspace's chat history when local transcripts are available and Step 3 leaves gaps. Use the discovery rules above. Order sessions by modification time, search for the topic before reading, and skip the current chat and unrelated sessions. Read serially for one or two chats or when delegation is unavailable or forbidden. Otherwise give scoped slices to read-only subagents per the [worker brief](../dev-mode/worker.md) and repeat the prompt-injection guard. Report the topic, goal, decisions, open threads, corrections, and artifacts in one block per relevant chat, citing the session ID.
 5. For a named feature, file, subsystem, area, or bug, check the allowed shared sources relevant to that topic. Find the current state, earlier fixes that did not hold, and unresolved reports. Use scoped investigator subagents per the [worker brief](../dev-mode/worker.md) only when permitted. Availability of an MCP connection does not authorize its use. Skip the shared-record sweep for pure activity recall, such as "what did I do this week." Note unavailable sources and keep their facts unverified.
-6. Verify current state against allowed Git and forge records. Scope queries to the surfaced branches, CRs, PRs, and tickets. Report where only local evidence was available. Follow Safety Gates for any authorized network or AWS reads. When the answer hinges on what an agent actually did, check the accessible source transcript rather than relying on a summary.
+6. Verify current state against allowed Git and forge records. Scope queries to the surfaced branches, PRs, and tickets. Report where only local evidence was available. Follow Safety Gates for any authorized network reads. When the answer hinges on what an agent actually did, check the accessible source transcript rather than relying on a summary.
 7. Write the brief to the contract below. Group by thread. Stay on the named topic.
 
 ## Output contract
@@ -33,10 +33,10 @@ Your context lives in two records. Your own chat history holds what you did and 
 Lead with the capsule, then the thread status, then the problems, then the next move. Deeper detail goes below or gets cut.
 
 - **Capsule.** At most 5 bullets. What this work is and where it stands overall.
-- **Threads.** One line each, prefixed with exactly one status tag: `[merged #N]`, `[open CR/PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, or `[planned, not started]`. A thread with no tag is not done yet, so tag it.
+- **Threads.** One line each, prefixed with exactly one status tag: `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, or `[planned, not started]`. A thread with no tag is not done yet, so tag it.
 - **Problems.** At most 5, the recurring ones. Include the symptoms users keep reporting and any fix that shipped and was reverted, so the next attempt starts where the last one failed.
 - **Next move.** The single most useful next action, concrete.
 
-An adjacent feature or ticket stays out unless it blocks this one. When the capsule and thread lines outgrow a screen, cut detail before you cut threads. Write the brief through [`../unslop/SKILL.md`](../unslop/SKILL.md) (read it directly), cite chat findings by session id and shared-record findings by their source (CR/PR #, ticket ID, chat permalink, error-tracker issue), and scrub customer account IDs, ARNs, private IPs, SAP SIDs, credentials, and CUI per [`../dev-mode/references/safety-gates.md`](../dev-mode/references/safety-gates.md).
+An adjacent feature or ticket stays out unless it blocks this one. When the capsule and thread lines outgrow a screen, cut detail before you cut threads. Write the brief through [`../unslop/SKILL.md`](../unslop/SKILL.md), cite chat findings by session ID and shared records by source (PR number, ticket ID, chat permalink, error-tracker issue), and redact sensitive data per [Safety Gates](../dev-mode/references/safety-gates.md).
 
 **Reply:** the brief, to the contract above.

@@ -11,9 +11,10 @@ shopt -s nullglob
 SCRIPT_DIR="$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 readonly SCRIPT_DIR
 readonly SKILLS_DIR="$SCRIPT_DIR/skills"
+readonly ADDONS_DIR="$SCRIPT_DIR/addons"
+# Keep the existing ownership and lock files across upgrades.
 readonly MANIFEST_NAME=".dev-skills-manifest"
 readonly LOCK_NAME=".dev-skills-lock"
-readonly AWS_SAP_SKILLS=(ansible-ops aws-ssm cdk-govcloud sap-govcloud)
 
 readonly AGENTS_GLOBAL_DIR="$HOME/.agents/skills"
 readonly CLAUDE_GLOBAL_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"
@@ -121,47 +122,16 @@ trap 'handle_signal 129' HUP
 trap 'handle_signal 130' INT
 trap 'handle_signal 143' TERM
 
-is_aws_sap_skill() {
-  local name="$1"
-  local s
-  for s in "${AWS_SAP_SKILLS[@]}"; do
-    if [[ "$s" == "$name" ]]; then
-      return 0
-    fi
-  done
-  return 1
-}
-
 usage() {
-  local total_count=0 core_count=0 aws_sap_count=0
-  local skill_path skill_name
-  if [[ -d "$SKILLS_DIR" ]]; then
-    for skill_path in "$SKILLS_DIR"/*/; do
-      [[ -f "${skill_path}SKILL.md" ]] || continue
-      skill_path="${skill_path%/}"
-      skill_name="$(basename -- "$skill_path")"
-      total_count=$((total_count + 1))
-      if is_aws_sap_skill "$skill_name"; then
-        aws_sap_count=$((aws_sap_count + 1))
-      else
-        core_count=$((core_count + 1))
-      fi
-    done
-  fi
-
-  local aws_sap_list="" s
-  for s in "${AWS_SAP_SKILLS[@]}"; do
-    if [[ -z "$aws_sap_list" ]]; then
-      aws_sap_list="$s"
-    else
-      aws_sap_list="${aws_sap_list}, $s"
-    fi
+  local dir profiles="core"
+  for dir in "$ADDONS_DIR"/*; do
+    [[ -d "$dir" ]] && profiles+=", ${dir##*/}"
   done
 
   cat <<EOF
 Usage: ./install.sh [options]
 
-Installs skills in ./skills/ into your agent harness skill directories.
+Installs jstack's core skills by default. Add-ons are project-local.
 Creates missing target directories automatically. Tracks installed skills in a
 per-target .dev-skills-manifest so re-running after repo updates overwrites and
 updates what this repo installed (and prunes removed skills) without touching
@@ -190,14 +160,10 @@ Install mode flags:
   --symlink          Symlink skill directories instead of copying
 
 Behavior flags:
-  --profile <name>   Skill set:
-                       all     (default, all ${total_count} skills; syncs all minus --exclude)
-                       core    (${core_count} skills; syncs core minus --exclude and prunes
-                               previously managed aws-sap skills)
-                       aws-sap (${aws_sap_count} skills: ${aws_sap_list};
-                               adds/updates them without pruning existing managed core
-                               skills, keeping the union in .dev-skills-manifest)
-  --exclude <skill>  Skip <skill> and remove it if previously installed (repeatable)
+  --profile <name>   One of: $profiles. Default: core.
+                     Use --project for add-ons. Run once per profile; each
+                     sync preserves skills from other installed profiles.
+  --exclude <skill>  Skip a skill in this profile and prune it on sync (repeatable)
   --uninstall        Remove skills installed by this repo from selected target(s)
                      (with --profile or --exclude, removes only matching managed
                      skills and updates .dev-skills-manifest for remaining skills)
@@ -211,7 +177,7 @@ EOF
 targets=()
 excludes=()
 managed_skills=()
-profile="all"
+profile="core"
 profile_explicit=false
 mode="copy"
 project_dir=""
@@ -251,17 +217,12 @@ while [[ $# -gt 0 ]]; do
     --copy) mode="copy"; shift ;;
     --symlink) mode="symlink"; shift ;;
     --profile)
-      if [[ $# -lt 2 || -z "$2" || "$2" == -* ]]; then
-        printf '%s\n' "error: --profile requires a name (all, core, or aws-sap)" >&2
+      if [[ $# -lt 2 || ! "$2" =~ ^[a-z0-9][a-z0-9-]*$ || "$profile_explicit" == true ]]; then
+        printf '%s\n' "error: supply one --profile <name> per invocation" >&2
         exit 2
       fi
-      case "$2" in
-        all|core|aws-sap)
-          profile="$2"
-          profile_explicit=true
-          ;;
-        *) printf '%s\n' "error: unknown profile '$2' (expected: all, core, or aws-sap)" >&2; exit 2 ;;
-      esac
+      profile="$2"
+      profile_explicit=true
       shift 2
       ;;
     --exclude)
@@ -284,8 +245,31 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+profile_dir="$SKILLS_DIR"
+if [[ "$profile" != core ]]; then
+  profile_dir="$ADDONS_DIR/$profile"
+  if [[ ! -d "$profile_dir" ]]; then
+    printf "error: unknown profile '%s'; see --help for individual profiles\n" "$profile" >&2
+    exit 2
+  fi
+  if [[ -z "$project_dir" || "$project_dir" -ef "$HOME" || "$project_dir" -ef / ]]; then
+    printf 'error: add-ons require --project <dir> pointing to a dedicated project\n' >&2
+    exit 2
+  fi
+fi
+
 add_target() {
   local candidate="$1"
+  # Check every destination before the first write, including a redirected config directory.
+  if [[ "$profile" != core ]]; then
+    local global
+    for global in "$AGENTS_GLOBAL_DIR" "$CLAUDE_GLOBAL_DIR" "$ANTIGRAVITY_GLOBAL_DIR" "$OPENCODE_GLOBAL_DIR"; do
+      if [[ "$candidate" == "$global" || "$candidate" -ef "$global" || "${candidate%/*}" -ef "${global%/*}" ]]; then
+        printf 'error: add-ons cannot use a global skill directory: %s\n' "$candidate" >&2
+        exit 2
+      fi
+    done
+  fi
   if [[ ${#targets[@]} -gt 0 ]]; then
     local existing
     for existing in "${targets[@]}"; do
@@ -323,8 +307,9 @@ else
   [[ "$use_opencode" == true ]] && add_target "$OPENCODE_GLOBAL_DIR"
 fi
 
-if [[ ! -d "$SKILLS_DIR" ]]; then
-  printf '%s\n' "error: skills directory not found: $SKILLS_DIR" >&2
+skill_files=("$profile_dir"/*/SKILL.md)
+if [[ ${#skill_files[@]} -eq 0 ]]; then
+  printf 'error: no skills found in %s\n' "$profile_dir" >&2
   exit 1
 fi
 
@@ -339,12 +324,7 @@ run_cmd() {
 }
 
 in_profile() {
-  local name="$1"
-  case "$profile" in
-    all) return 0 ;;
-    core) ! is_aws_sap_skill "$name" ;;
-    aws-sap) is_aws_sap_skill "$name" ;;
-  esac
+  [[ -f "$profile_dir/$1/SKILL.md" ]]
 }
 
 is_explicitly_excluded() {
@@ -362,17 +342,17 @@ is_explicitly_excluded() {
 }
 
 should_prune_skill() {
-  local name="$1"
-  if [[ ! -f "$SKILLS_DIR/$name/SKILL.md" ]]; then
-    return 0
+  local name="$1" dir
+  if in_profile "$name"; then
+    is_explicitly_excluded "$name"
+    return
   fi
-  if is_explicitly_excluded "$name"; then
-    return 0
-  fi
-  if [[ "$profile" == "core" ]] && is_aws_sap_skill "$name"; then
-    return 0
-  fi
-  return 1
+  # Only a core sync prunes retired names from the shared manifest.
+  [[ "$profile" == core ]] || return 1
+  for dir in "$ADDONS_DIR"/*; do
+    [[ -f "$dir/$name/SKILL.md" ]] && return 1
+  done
+  return 0
 }
 
 should_remove_on_uninstall() {
@@ -467,7 +447,7 @@ is_repo_symlink() {
   local link_target
   link_target="$(readlink "$entry")"
   case "$link_target" in
-    "$SKILLS_DIR"/*) return 0 ;;
+    "$SKILLS_DIR"/*|"$ADDONS_DIR"/*/*) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -530,7 +510,7 @@ write_manifest() {
   check_transaction
   tmp_manifest="$(mktemp "$active_txn/.dev-skills-manifest.XXXXXX")"
   {
-    printf '%s\n' "# Managed by dev-skills install.sh"
+    printf '%s\n' "# Managed by jstack install.sh"
     printf '%s\n' "$@" | LC_ALL=C sort -u
   } > "$tmp_manifest"
   check_transaction
@@ -554,7 +534,7 @@ warn_unknown_excludes() {
     fi
     [[ "$already_warned" == true ]] && continue
 
-    if [[ -f "$SKILLS_DIR/$ex/SKILL.md" ]]; then
+    if in_profile "$ex"; then
       continue
     fi
 
@@ -660,9 +640,7 @@ install_to_target() {
 
   begin_target "$target_dir"
 
-  # Prune previously installed skills that were removed, renamed, excluded, or
-  # dropped by --profile core. Preserve managed skills outside an additive
-  # --profile aws-sap sync so .dev-skills-manifest tracks the union.
+  # The manifest tracks the union of all profiles in this target.
   if [[ ${#managed_skills[@]} -gt 0 ]]; then
     local old_name old_entry
     for old_name in "${managed_skills[@]}"; do
@@ -696,11 +674,10 @@ install_to_target() {
   fi
 
   local skill_path skill_name dest current_target
-  for skill_path in "$SKILLS_DIR"/*/; do
-    [[ -f "${skill_path}SKILL.md" ]] || continue
-    skill_path="${skill_path%/}"
-    skill_name="$(basename -- "$skill_path")"
-    if ! in_profile "$skill_name" || is_explicitly_excluded "$skill_name"; then
+  for skill_path in "${skill_files[@]}"; do
+    skill_path="${skill_path%/SKILL.md}"
+    skill_name="${skill_path##*/}"
+    if is_explicitly_excluded "$skill_name"; then
       continue
     fi
     dest="$target_dir/$skill_name"

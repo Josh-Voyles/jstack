@@ -13,4 +13,4 @@ If their description could name more than one problem, first list the two or thr
 3. Name what they didn't mention but should care about.
 4. Rewrite their description with the new words.
 
-When web access is available, follow Data Hygiene in [Safety Gates](../dev-mode/references/safety-gates.md): never send customer AWS account IDs, ARNs, private IPs, SAP SIDs, hostnames, or CUI into web queries. Open every link and confirm it uses the term that way and cut any citation you can't confirm. When offline or network-restricted, note that links could not be fetched and cite only primary specs, papers, or projects you are certain of. No padding.
+When web access is allowed, follow [Safety Gates](../dev-mode/references/safety-gates.md). Keep private identifiers and project data out of queries. Open every link and confirm it uses the term that way and cut any citation you can't confirm. When offline or network-restricted, note that links could not be fetched and cite only primary specs, papers, or projects you are certain of. No padding.

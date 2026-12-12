@@ -39,7 +39,7 @@ One document, one mode. Don't mix modes. Split and link instead.
 - Keep modifiers like "only" and "not" directly next to the word they modify, and break up long noun strings.
 - Make every "it", "they", and "this" point at one obvious antecedent; never use "this" or "which" for a whole clause.
 - Keep structural words like "that" and repeat articles in a series when needed to prevent misreading; show clearly what "and"/"or" joins.
-- Avoid semicolons, ambiguous slashes, "(s)", idioms, and Latin abbreviations. Keep parenthetical text to concise technical qualifiers (such as `us-gov-west-1 (GovCloud)` or `gp3 (250 MiB/s)`) or complete clauses.
+- Avoid semicolons, ambiguous slashes, "(s)", idioms, and Latin abbreviations. Keep parenthetical text to concise technical qualifiers (such as `timeout (30 seconds)`) or complete clauses.
 
 ## Scope & repo specifics
 

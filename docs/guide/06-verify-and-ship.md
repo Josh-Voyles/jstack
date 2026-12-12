@@ -1,8 +1,6 @@
 # Verify the result and open a PR
 
-"It compiles" is not evidence. The [Prove It Works principle](../../skills/dev-mode/references/principles/prove-it-works.md) makes the agent check the real artifact before it reports success, and your job is to make "the real artifact" checkable. This page covers stating a finish condition, vetting a measured number, generating a verification skill for your app, opening the PR, and driving it to merged.
-
-Verification is the slowest step in most agent work, because it's the step that usually waits on a human. Make the agent able to do it, and you stop being the bottleneck. Skip it, and running more agents only gets you more unchecked work to review.
+A successful build tells you the code compiled. To find out whether an export still works, run the command on a sample project and inspect the file it wrote. [Prove It Works](../../skills/dev-mode/references/principles/prove-it-works.md) asks for the strongest evidence available for the claim you're making.
 
 ## State the finish condition up front
 
@@ -12,20 +10,24 @@ Put what done means in the first prompt, in whatever words fit:
 /dev-mode add json output to this command. text output stays byte-identical, the json parses, both run against the sample project. show me the evidence.
 ```
 
-Now the agent has three checks it can run, not a mood to satisfy. When the reply comes back, it should carry the exact commands and outputs. If a check couldn't run, a good reply says "inconclusive". A confident reply without evidence is a warning sign.
+The reply should identify the commands, the observed results, and anything the agent couldn't check. If a tool or input is missing, the agent can still check independent paths.
 
 Match the check to the change:
 
 - A UI or web service change launches and drives the real app and inspects the visible result and persisted state.
 - A CLI change runs the real command.
-- An AWS CDK, Ansible, SSM, or SAP infra change follows the [Infra change playbook](../../skills/dev-mode/playbooks/infra-change.md). Start offline with no-lookup synth, saved-template diffs, or local lint and tests. Follow [Safety Gates](../../skills/dev-mode/references/safety-gates.md) for authorized live reads and approval before live execution or external writes.
+- For an [infrastructure change](../../skills/dev-mode/playbooks/infra-change.md), render the proposed configuration and compare it with a saved baseline. Check for replacement, data loss, and wider access.
 - A parser or migration replays a saved input.
 - A perf change compares before and after profiles.
 - A storage change reads back the written value.
 
-Ask for the proof as an artifact you can inspect yourself: the failing test and then the passing one, a before-and-after video, the trace, the screenshot. If the fix already merged, ask for the same check again on main. An artifact beats a plausible explanation, because you can challenge it without replaying the whole run.
+For example, imagine you changed a reverse proxy rule and don't have access to the server. A useful report might say:
 
-For a small diff you don't fully trust, [`/blast-radius`](../../skills/blast-radius/SKILL.md) finds what it could break elsewhere. It finds the one fact that makes the change safe and proves that fact by running code, not by arguing for it.
+- **Checked locally:** the proxy accepted the rendered configuration. Only the `/notes` route changed in the diff.
+- **Source-backed risk:** the new rule precedes the existing `/notes/admin` rule. The router uses the first match, so the general handler could receive admin requests.
+- **Blocked:** the local backend fixture is missing. Routing remains unverified. Restore the fixture and check which handler receives `/notes/admin`.
+
+Use [`/blast-radius`](../../skills/blast-radius/SKILL.md) to trace affected callers and [`/break-this`](../../skills/break-this/SKILL.md) to look for a counterexample. Neither needs a deployment to report a concrete risk.
 
 ## Vet a measured number with `/sniff-test`
 
@@ -39,19 +41,19 @@ A before-and-after number is the easiest evidence to get wrong by accident. A wa
 
 ## Create a project verification skill
 
-Those real-surface checks hide a practical requirement: the agent needs a repeatable, scripted way to drive your app or verify your infrastructure offline. If your project already has one, great. If not, run:
+Reuse the project's tests or scripts when they cover the behavior. For a recurring check that still takes several manual steps, run:
 
 ```text
 /make-verifier
 ```
 
-[`/make-verifier`](../../skills/make-verifier/SKILL.md) interviews the repository, not you. It works out what a user or operator touches, how the app launches locally or how an IaC repo synthesizes offline, what can drive it (an existing harness first, otherwise browser and CDP, a PTY, plain HTTP, or offline IaC and automation tools), what evidence proves behavior, and whether two runs can stay isolated side by side. It asks you only what the code can't answer. (For tiny single-file scripts or libraries where `npm test`, `pytest`, or `bats` already proves the artifact end to end, it skips generating a full verifier.)
+[`/make-verifier`](../../skills/make-verifier/SKILL.md) looks for the commands, fixtures, and expected outcomes in your repository. If those already cover the task, it shows you how to run them.
 
-It writes the canonical skill at `.agents/skills/verify-<app>/` and creates a relative symlink `.claude/skills/verify-<app>` pointing to `../../.agents/skills/verify-<app>` when Claude Code is used so both harnesses share one copy without duplication. The skill defines exact Launch, Doctor, Drive, Evidence, and Cleanup sections, a Helpers section for any script it ships, plus a feature map under `features/` that indexes what the project does and what result proves each item works. The skill ships a [worked feature-map example](../../skills/make-verifier/references/feature-map-example/) with a README index and one file per feature using the four required H2s. Before handing it over, the generator proves the skill once end to end: launch, doctor check, drive one feature, capture evidence, clean up, then confirm the evidence survived the cleanup. If that proof fails, don't use the output.
+Otherwise it writes `.agents/skills/verify-<app>/` and, for Claude Code, links `.claude/skills/verify-<app>` to that copy. The [feature map](../../skills/make-verifier/references/feature-map-example/) names each workflow and the observable result that proves it. The first run checks one feature from setup through cleanup and confirms the evidence survived. A verifier that couldn't run is a draft.
 
-For an AWS CDK, Ansible, SSM, or SAP repository, the generated `verify-<stack>` skill starts offline with egress denied, no ambient credentials, and private per-run output. It can run `cdk synth --strict --no-lookups`, compare the local assembly against a saved stack template, or use local Ansible fixtures and tests. Missing CDK context or baseline blocks that check. Report unchecked external consumers as unverified and keep proof artifacts intact after cleanup.
+For infrastructure, use synthetic inputs and private output, with external traffic blocked and no real credentials. A disposable local emulator can test behavior the configuration diff can't show. Pin the local endpoint and report what the emulator doesn't cover. [Safety Gates](../../skills/dev-mode/references/safety-gates.md) apply even to commands labeled as dry runs.
 
-From then on, verifying the real app or stack is a step any agent can execute in this repo with no setup conversation. Name it in the prompt when you want the proof in a specific form:
+Name the verifier in your prompt when you want a particular form of evidence:
 
 ```text
 /dev-mode build the bulk-archive action. use /verify-<app> to verify your changes and show me a video and screenshots as proof.
@@ -62,21 +64,10 @@ From then on, verifying the real app or stack is a step any agent can execute in
 ```
 
 ```text
-/dev-mode update the GovCloud SAP backup stack. run /verify-<stack> offline with cdk synth --strict --no-lookups, cdk-nag, and a saved-template diff. pause before any live AWS command.
+/dev-mode use /verify-proxy to replay the new route with local fixtures. show the config diff and which backend handled the request. stay offline.
 ```
 
-Once the verify skill works, [`/fan-out`](../../skills/fan-out/SKILL.md) can split a full pass by feature-map entry and aggregate the results. A parallel sweep of verifiers also confirms a perf win over a big enough sample, or fuzzes the app for regressions before a PR ships.
-
-Treat the verification skill as infrastructure, not a one-off. Commit it, so every person and every agent on the team drives the app the same way. Then [build the lever](../../skills/dev-mode/references/principles/build-the-lever.md). When agents keep writing throwaway scripts to click through the app, ask for a small control CLI that the skill calls instead. Agents spend fewer tokens, and every run becomes repeatable. A CLI that agents use well has these traits:
-
-- A few composable commands, each doing real work, rather than many thin ones.
-- A `--dry-run` option on anything destructive.
-- Subcommands that reveal features gradually instead of all at once.
-- Error messages that say what to do instead.
-- Rich `--help` text.
-- Machine-readable output, such as JSON.
-
-While you're there, make the dev setup repeatable too: seeded data, test users, and one command that brings the environment up the same way every time.
+For a larger pass, [`/fan-out`](../../skills/fan-out/SKILL.md) can split independent entries in the feature map. Give each run its own ports and test data.
 
 ## Keep the verification skill honest
 
@@ -88,23 +79,23 @@ Apps change, and feature maps go out of date. Run this periodically so drift get
 
 [`/audit-verifier`](../../skills/audit-verifier/SKILL.md) checks each mapped feature against source and whatever verification the caller permits. It defaults to review in chat. The outcome is `clean`, `corrections proposed`, `changed`, or `blocked`. An authorized correction stays inside the verifier's directory, and publishing needs a separate grant. Product regressions are reported for the product owner.
 
-## Open the CR or PR
+## Open the PR
 
 ```text
-/dev-mode open the pr. small ordered commits, evidence in the description.
+/dev-mode draft a PR for this diff. include the checks you ran and what's still unverified. keep the draft in chat.
 ```
 
-The [Open PR playbook](../../skills/dev-mode/playbooks/open-pr.md) works from a worktree, rebases the work into small landable commits, cleans the diff, writes a one-minute briefing as the body, and uses the repo's forge (`cr` on `code.amazon.com`, `gh` on GitHub). Stacked follow-ups beat a growing branch.
+The [Open PR playbook](../../skills/dev-mode/playbooks/open-pr.md) uses the project's template when available. Otherwise it explains why the change is needed, what it affects, and how you checked it. Pushing a branch and publishing the PR each need authorization for the exact destination.
 
-## Drive the CR or PR to merge-ready with Babysit PR
+## Drive the PR to merge-ready with Babysit PR
 
-An open CR or PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit PR playbook](../../skills/dev-mode/playbooks/babysit-pr.md):
+Use [Babysit PR](../../skills/dev-mode/playbooks/babysit-pr.md) to follow a PR through review:
 
 ```text
 /dev-mode babysit this pr. get it green.
 ```
 
-Babysit PR detects the forge (`cr` on `code.amazon.com`, `gh` on GitHub) and takes blockers in order: conflicts, then review threads, then CI. A conflict or stale base comes back to you with the branch that needs the rebase. The agent verifies each review comment, then fixes or posts only within the grant for that CR or PR. When all you want is status, the `check` mode does one read-only pass and reports the blockers:
+Babysit PR checks conflicts, review threads, then CI. The agent verifies each review comment and fixes or posts only within the permissions for that PR. For status alone, `check` mode does one read-only pass:
 
 ```text
 /dev-mode check on pr 123. anything outstanding?
@@ -120,6 +111,6 @@ Green is not the same as safe. When you're ready to land, say so:
 /dev-mode land the stack.
 ```
 
-The [Ship stack playbook](../../skills/dev-mode/playbooks/ship-stack.md) gets independent verification for each CR or PR before landing anything. On `code.amazon.com` and GovCloud/SAP infra repos, Ship stack confirms CR ship-its and build checks and hands the verified run back for operator ship. On non-deploying GitHub repos with a merge grant, it lands the contiguous verified run bottom-up. A child retarget or branch rewrite needs its own authorization. A verified change above an unverified one waits.
+The [Ship stack playbook](../../skills/dev-mode/playbooks/ship-stack.md) checks each PR independently. A verified change above an unverified one waits. On a non-deploying GitHub repo, an explicit merge grant for the named stack lets the agent land verified PRs bottom-up. If merging might deploy, the effect is unknown, or release policy requires a human, the agent hands the stack back to you.
 
 Next: [Run work while you sleep](./07-overnight.md).

@@ -1,14 +1,11 @@
 ### Bug fix
 
-**You own this task. Plan, review, verify.** Delegate investigation and the fix to subagents, stay in the lead.
+Make the smallest change the evidence justifies. When evidence refutes a hypothesis, revert only your own changes motivated by it.
 
-Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspenders that "might help" is a hypothesis, not a fix. It does not ship. When evidence refutes a hypothesis, revert what it motivated. The smallest change the evidence justifies ships, nothing more.
+1. Reproduce the symptom using the project's verifier or real driver when safe. If blocked, follow [Prove It Works](../references/principles/prove-it-works.md) and check saved inputs, artifacts, or source instead.
+2. Trace the affected subsystem and use [**why**](../../why/SKILL.md) for regression history. Pick the observation that rules out the most competing explanations. If you cannot establish the mechanism, report the missing evidence instead of guessing.
+3. Fix the cause in the authorized workspace under [Safety Gates](../references/safety-gates.md). Trace callers before editing shared code. For a change across function boundaries, use [architect](../../architect/SKILL.md). When there's a cheap local check, follow [tdd](../../tdd/SKILL.md) before editing. Add a regression test only for a gap. Follow the [delegation rules](../SKILL.md#subagents) when assigning work.
+4. Repeat the original check. Label an unavailable reproduction as unverified. When a regression test was needed and commits are authorized, commit it with the fix.
+5. Follow [Open PR](./open-pr.md) within scope.
 
-1. Reproduce it yourself on the matching surface via the project's verification skill or real driver (Non-negotiables), even when a debug or instrumentation protocol says to ask the user to reproduce. Ask the user only with a stated, specific reason the verification surface cannot reach the target, and only after driving it as far as it goes. If it won't reproduce directly, synthesize the trigger, tighten conditions, or instrument until it fires.
-2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives. Seed them with a trace of the affected subsystem and the [**why**](../../why/SKILL.md) skill for regression history. Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate. When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess. Drive a long or stubborn hunt with an explicit iteration loop. Confirm the surviving *mechanism* with runtime evidence before step 3's [**architect**](../../architect/SKILL.md) or a [**break-this**](../../break-this/SKILL.md) fan-out.
-3. Plan and implement the fix on a clean branch or worktree off trunk, observing [Safety Gates](../references/safety-gates.md) throughout. If it crosses a function boundary, run [**architect**](../../architect/SKILL.md) first. When the bug has a cheap local test path, follow the [**tdd**](../../tdd/SKILL.md) skill to write and confirm a failing test before editing production code (skip when tests are integration-heavy, expensive, or unclear). Delegate implementation to a subagent with a specific scope; under the `<=30`-line small-edit bypass in [`../SKILL.md`](../SKILL.md) (single-file edit of `<=30` changed lines with no public API or cross-boundary change), the parent may implement directly while still stripping slop and running all gates.
-4. Verify on the same surface. The original repro now passes. "Inconclusive" or wrong-surface is not a pass. Flag it. Unit tests show branch behavior, not bug absence.
-5. Prove the regression test fails before editing production code (capturing verbatim red-then-green output), then land the regression test and fix together in one green commit so every commit in git history stays green and bisectable (matching [**sequence-verifiable-units**](../references/principles/sequence-verifiable-units.md)).
-6. Run [Open PR](./open-pr.md).
-
-**Reply:** what was broken, root cause, fix, how you verified. Paste failing-then-passing repro output verbatim.
+**Reply:** symptom, cause, fix, before/after evidence, and any verification gaps.

@@ -9,6 +9,4 @@ When introducing a new internal API while old callers exist, migrate every calle
 - The project can absorb coordinated breaking changes
 - The new API is part of a simplification or refactor initiative
 
-**Stateful infrastructure exception:**
-- Never apply single-wave delete-and-recreate to stateful cloud or SAP resources (CDK/CloudFormation logical IDs backing EBS/HANA volumes, KMS keys, S3 buckets, databases, VPC/TGW routing, active IAM roles, or Pacemaker clusters).
-- Preserve logical IDs (`overrideLogicalId` / CloudFormation refactor/import), enforce `RemovalPolicy.RETAIN`, or execute a phased blue/green cutover with a verified rollback path.
+For persistent data or external consumers, [migrate in phases](../../playbooks/infra-change.md). Verify the new path and rollback before retiring the old one.

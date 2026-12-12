@@ -10,7 +10,7 @@ flowchart TD
     B --> C[Read the Principles section]
     C --> D{Match the task}
     D -->|Read-only question| E[Investigation]
-    D -->|AWS CDK/CFN/Ansible/SSM/IAM/SAP infra| L["Infra change (precedence over Bug/Feature/Refactor)"]
+    D -->|Provisioning or configuration| L[Infra change]
     D -->|Defect| F[Bug fix]
     D -->|New behavior| G[Feature]
     D -->|Structure only| H[Refactoring]
@@ -25,7 +25,7 @@ flowchart TD
     J --> K
 ```
 
-The diagram shows the common routes. **Infra change** takes precedence over Bug fix, Feature, and Refactoring whenever AWS CDK, CloudFormation, Ansible, SSM, IAM/networking, or SAP infrastructure is in scope (borrowing Bug fix's offline repro or Refactoring's characterization pin as needed). There are also playbooks for hillclimbing a metric, read-only forensics (live capture or captured trace), prototypes, writing and blind-evaluating skills, running a task to done, opening a CR or PR, babysitting a CR/PR or stack to merge-ready, shipping a verified stack, running a queue on PR autopilot (`stack` default or GitHub `full` mode), resuming work, pausing safely, multi-phase plans, and worktree/cache cleanup. The [playbook directory](../../skills/dev-mode/playbooks/) has the full set.
+For a change to provisioning, deployed configuration, networking, or access policy, **Infra change** takes precedence over Bug fix, Feature, and Refactoring. A broken deployment template still calls for a reproduction, but you can often reproduce the problem by rendering a local fixture. See the [playbook index](../../skills/dev-mode/SKILL.md#playbooks) for other routes.
 
 ## Say the goal, not the ceremony
 
@@ -122,17 +122,17 @@ Worktrees accumulate. When disk gets tight, ask:
 /dev-mode what's eating my disk? prune the worktrees that are safe to prune.
 ```
 
-The [Worktree cleanup playbook](../../skills/dev-mode/playbooks/worktree-cleanup.md) classifies every worktree by merge state, uncommitted work, and recent session activity. It deletes only what that evidence clears and pauses for your call on anything holding uncommitted work.
+The [Worktree cleanup playbook](../../skills/dev-mode/playbooks/worktree-cleanup.md) checks merge state, uncommitted work, and recent session activity. It asks you to approve each path before removal.
 
 ## Leave it running
 
 When you step away, say what done means and go:
 
 ```text
-/dev-mode im stepping away. keep going until the migration check reports zero old callers. log your decisions.
+/dev-mode I'm stepping away. migrate the parser locally and log decisions. stop when no old callers remain and fixtures pass, after five attempts, or when blocked.
 ```
 
-Work you'll review later routes through [`/battle-plan`](../../skills/battle-plan/SKILL.md), which designs the run's phases and keeps a [`/paper-trail`](../../skills/paper-trail/SKILL.md) decision log. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
+[Run to done](../../skills/dev-mode/playbooks/run-to-done.md) handles a single task. For a queue of PRs, use [PR autopilot](../../skills/dev-mode/playbooks/pr-autopilot.md). [Run work while you sleep](./07-overnight.md) explains stop conditions and permissions.
 
 **Pitfall:** don't enumerate skills in your prompt ("use /architect, then /war-game, then /break-this..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
 

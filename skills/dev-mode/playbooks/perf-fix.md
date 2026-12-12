@@ -2,7 +2,7 @@
 
 **You own the measurement story. Plan, review, verify the numbers.** Tie every fix to a measurement, don't read source instead of measuring.
 
-1. Capture a baseline trace via the project's verification skill or profiler. Follow [Safety Gates](../references/safety-gates.md) before profiling Ansible (`profile_tasks`), CDK, or AWS/SAP workloads (run account/region prechecks for read-only cloud queries and pause before live-host or mutating runs). Vet the baseline, and each later number, with the [**sniff-test**](../../sniff-test/SKILL.md) skill.
+1. Capture a baseline trace via the project's verification skill or profiler within [Safety Gates](../references/safety-gates.md). Vet the baseline, and each later number, with the [**sniff-test**](../../sniff-test/SKILL.md) skill.
 2. Trace the code to ground hypotheses. Don't claim a perf ceiling without running it first.
    Try the performance mantras in order, cheapest first:
    1. Don't do it. Stop work whose result nothing uses rather than cheapening it.
@@ -14,11 +14,10 @@
    7. Do it cheaper.
 
    When an earlier mantra meets the target, stop.
-3. Plan the fix from the trace. If it crosses a function boundary, `architect` first. Delegate implementation to a subagent. Review the diff. Capture a post-fix trace.
+3. Plan the fix from the trace. If it crosses a function boundary, `architect` first. Delegate only within scope. Review the diff and capture a post-fix trace.
    Apply the [**sequence-verifiable-units**](../references/principles/sequence-verifiable-units.md) principle, verifying each attempt before trying the next.
 4. Parse and compare the artifacts as a structured before/after diff or table (using sqlite for large traces). "Inconclusive" or wrong-surface is not a pass. Flag it.
-5. Cite the measurement in the CR/PR.
-6. Run [Open PR](./open-pr.md) to open the CR/PR.
+5. Cite the measurement in the PR per [Open PR](./open-pr.md).
 
 For sustained improvement against a metric rather than a one-off fix, use [Hillclimb](./hillclimb.md).
 

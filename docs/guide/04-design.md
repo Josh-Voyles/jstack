@@ -66,13 +66,11 @@ Reach for it when parallelism buys coverage or lets independent checks race. `/w
 /break-this the whole branch, but skeptically. no nitpicks unless it's an actual bug or regression.
 ```
 
-[`/break-this`](../../skills/break-this/SKILL.md) gives the change and its intent to parallel adversary subagents, and each tries to break it with a run against the real code. Adversaries find different failures. A finding survives only when rerunning its command shows a failure that breaks the intent. The report lists every verified finding with the adversaries that found it, then what each adversary dropped and why, and applies nothing.
-
-Read the Dropped list too. You can override the verdict.
+[`/break-this`](../../skills/break-this/SKILL.md) tries to reproduce failures locally. If a check can't run, the reviewer can still trace a concrete failure from an input through the source to an affected caller. The report distinguishes reproduced failures, source-backed findings, and unverified paths. It leaves the code alone.
 
 ## Prototype instead of debating
 
-Never take the first design. Ask for a few, and pick from evidence you can see:
+When several designs look plausible, compare them on the task a user needs to finish:
 
 ```text
 /dev-mode prototype a few options for the new dropdown menu. take screenshots or videos for me to compare.
@@ -86,7 +84,7 @@ The same idea scales up to a real design. Pair `/architect` with prototypes and 
 /dev-mode we need rate limiting for external webhooks. /architect it first, and answer open questions with prototypes. let me review before proceeding.
 ```
 
-Don't spend adversaries on an abstract plan. `/break-this` drops every finding a run does not prove, so a plan with no code behind it gives them little to break. Let prototypes settle the questions, then review what got built.
+For a design review, provide the proposed contract and a real consumer. A plan that drops a field still required by an existing importer has a concrete problem even before the new writer exists.
 
 ## Write the README first for shared code
 
@@ -106,7 +104,7 @@ There is no standalone planning skill on purpose. When you do want a written pla
 /dev-mode turn this design into a plan. small verifiable PRs, each with its own verification steps.
 ```
 
-The [Multi-phase plan playbook](../../skills/dev-mode/playbooks/multi-phase-plan.md) settles any remaining open questions by prototype, then writes one section per PR, each ending in proof that the change works. A passing test suite alone doesn't count as that proof. The plan is the deliverable. The playbook doesn't implement it, and execution starts only when you say go.
+The [Multi-phase plan playbook](../../skills/dev-mode/playbooks/multi-phase-plan.md) writes one section per PR, each ending with the check that would show whether the change works. The plan is the deliverable. Execution starts only when you say go.
 
 For a migration, state the bar in the prompt:
 

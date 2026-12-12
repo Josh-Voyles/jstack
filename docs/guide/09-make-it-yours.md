@@ -1,6 +1,6 @@
 # Make it yours
 
-`dev-mode` is a starting point. Edit skills in this repo and re-run `./install.sh` to update Claude Code, Antigravity, OpenCode, and Codex (or install with `./install.sh --symlink` so edits take effect immediately). This page covers capturing lessons from a session, fixing a repo so agents stop repeating mistakes, pruning agent-facing prose, authoring a focused skill, and testing a skill change before you trust it.
+Edit skills in this repo and re-run your original install command, including any project or profile flags. With `--symlink`, edits take effect immediately.
 
 Start smaller than you think. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.
 
@@ -51,7 +51,7 @@ When you already know the workflow you want to capture:
 /dev-mode write a skill for verifying database migrations in this repo
 ```
 
-Writing a skill matches the [Write skill playbook](../../skills/dev-mode/playbooks/write-skill.md), which writes standard Agent Skills format, runs `/unslop`, validates the repository with `./scripts/validate-repo.sh --strict` (frontmatter, links and anchors, index parity, script checks, and prose hygiene), and ships the result through the Open PR playbook. Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
+The [Write skill playbook](../../skills/dev-mode/playbooks/write-skill.md) uses the standard Agent Skills format. In jstack, put reusable skills in `skills/` and project-specific ones in `addons/<profile>/`. Keep any required files in the same profile. Run `./scripts/validate-repo.sh` to check metadata, links, anchors, indexes, and shell scripts.
 
 A skill that must drive your app and prove behavior is a verification skill, so use [`/make-verifier`](../../skills/make-verifier/SKILL.md) and [`/audit-verifier`](../../skills/audit-verifier/SKILL.md) instead. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers it in depth.
 

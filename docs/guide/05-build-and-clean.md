@@ -28,10 +28,10 @@ A perf prompt states the measurement, not an impression:
 /dev-mode startup takes 1.8s on this fixture. trace it, fix the measured cause, show me before and after.
 ```
 
-An infra prompt names the target partition, required offline checks, and the live-execution pause:
+An infrastructure prompt names the intended change, local checks, and where to stop:
 
 ```text
-/dev-mode update the GovCloud HANA backup CDK stack and Ansible role to use the new KMS key alias. run offline cdk synth --strict --no-lookups, compare the local assembly to the saved stack template, and run ansible-lint. report blast radius and rollback plan. pause before any live AWS, SSM, Ansible, or SAP command.
+/dev-mode add a notes route to the homelab proxy role. render with the fixture inventory, compare it to the saved config, and run ansible-lint. show what else could change and how to roll back. stay offline.
 ```
 
 Each of these routes to its playbook ([Bug fix](../../skills/dev-mode/playbooks/bug-fix.md), [Feature](../../skills/dev-mode/playbooks/feature.md), [Refactoring](../../skills/dev-mode/playbooks/refactoring.md), [Perf fix](../../skills/dev-mode/playbooks/perf-fix.md), [Infra change](../../skills/dev-mode/playbooks/infra-change.md)), and the playbook supplies the steps you didn't type: reproduce before fixing, name the data shape before implementing, pin behavior before restructuring, profile before optimizing, or verify offline with blast-radius and rollback analysis before pausing for live approval.
@@ -54,19 +54,16 @@ When a bug has a cheap local test path, the whole prompt can be two words:
 /tdd implement
 ```
 
-In context, that's enough. [`/tdd`](../../skills/tdd/SKILL.md) writes the smallest test that fails for the intended reason, then the fix, then reruns the test. If a test would need broad harness setup or brittle mocks, the skill says so and uses the closest executable check instead. Don't force a test where a real command is stronger evidence.
+[`/tdd`](../../skills/tdd/SKILL.md) looks for an existing check that exposes the bug. Add a test only if it catches a regression the suite misses. A real command with a saved input can be better evidence than a large collection of mocks.
 
 ## Stack and language rules
 
-Six `paths:`-scoped skills auto-activate in Claude Code when you touch matching files (and `/dev-mode` explicitly routes to them on Antigravity, OpenCode, and Codex), while `/sap-govcloud` activates specifically for SAP workloads:
+Four core skills include `paths:` patterns for Claude Code. `/dev-mode` routes to them when the agent doesn't use those patterns:
 
 - [`strict-ts`](../../skills/strict-ts/SKILL.md) (`**/*.ts`, `**/*.tsx`): discriminated unions, `unknown` at boundaries, exhaustive variants, schema-derived types.
-- [`cdk-govcloud`](../../skills/cdk-govcloud/SKILL.md) (`cdk.json`, `cdk/**`, `stacks/**`, `constructs/**`, `aspects/**`, `*-stack.ts`, `*-construct.ts`, `*-stage.ts`): partition-safe `Aws.PARTITION` ARNs, stateful logical ID stability, KMS/IMDSv2/FedRAMP defaults, no-lookup synth and offline saved-template diffs, and approval before `cdk deploy`.
-- [`ansible-ops`](../../skills/ansible-ops/SKILL.md) (`ansible.cfg`, `.ansible-lint`, `site.y*ml`, `playbooks/**`, `roles/**`, `molecule/**`, vars/inventories): FQCNs, `changed_when`/`failed_when`, `no_log`, check-mode safety, and rolling HA controls (`serial: 1`).
-- [`aws-ssm`](../../skills/aws-ssm/SKILL.md) (`ssm/**`, `*ssm*.y*ml|json`): schema validation, partition-safe `assumeRole`, `MaxConcurrency`/`MaxErrors` caps, and live execution pause.
-- [`strict-python`](../../skills/strict-python/SKILL.md) (`**/*.py`): typing, safe `subprocess`, `boto3` `ClientError`, paginators, waiters, FIPS/partition handling, and `pytest`/`moto`.
+- [`ansible-ops`](../../skills/ansible-ops/SKILL.md) (playbooks, roles, and fixtures): idempotent tasks, handlers, secret handling, and check-mode safety.
+- [`strict-python`](../../skills/strict-python/SKILL.md) (`**/*.py`): typing, safe subprocess calls, error handling, and boundary tests.
 - [`strict-bash`](../../skills/strict-bash/SKILL.md) (`**/*.sh`, `**/*.bash`): `set -euo pipefail`, quoting, traps, idempotency, GNU/BSD portability, and `shellcheck`.
-- [`sap-govcloud`](../../skills/sap-govcloud/SKILL.md): SAP HANA/NetWeaver/Pacemaker/STONITH/Backint/STIG guardrails for SAP workloads on AWS GovCloud (`aws-us-gov`).
 
 ## Clean before you commit
 

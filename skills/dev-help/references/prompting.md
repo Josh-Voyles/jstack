@@ -10,13 +10,13 @@ State the intent and a pass/fail check for done. The playbook supplies the steps
 ## Sequence smartly
 
 - **Clarify and load context first:** settle fuzzy specs before building (`/interrogate` for open design branches, `/sharpen-prompt` to deepen the ask, `/sound-smart` for domain vocabulary, or ask the agent to restate noisy reports in plain English before changing code), pull past context (`/jog-my-memory`), or trace unfamiliar code (`/code-recon`, `/why`, or `/school-me` with `"convince me"`).
-- **Design before planning:** prototype 2-3 options and settle open questions by running local, offline, reversible code before asking for a written plan. Never prototype via live AWS, host, or SAP mutations (follow [`../../dev-mode/references/safety-gates.md`](../../dev-mode/references/safety-gates.md)). For shared APIs, write the README or tutorial first.
+- **Design before planning:** use a local, reversible prototype to settle open questions before asking for a written plan. For shared APIs, write the README or tutorial first.
 - **Follow up short:** `"do it"`, `"continue"`, and `"keep going until done"` work once context is loaded; prefix `"new task"` when switching subjects.
 
 ## Before stepping away
 
-- Say `"im going to bed"` or `"im stepping away"` to stop interactive check-ins on local reversible work. **Always pause** gates still hold. AWS, CDK, SSM, Ansible, and SAP mutations, live-host commands, deploys, and `code.amazon.com` CR ships never waive approval (see [`../../dev-mode/references/safety-gates.md`](../../dev-mode/references/safety-gates.md)).
-- Give a pass/fail done predicate, a fresh worktree off a named base, `"keep a decision log"`, pre-answered local permissions (`"don't ask before committing"`), and a stuck exit (`"if stuck after a few hours, stop and write up why"`).
+- Say `"I'm stepping away"` to continue scoped, reversible work without interactive check-ins. [Safety Gates](../../dev-mode/references/safety-gates.md#unattended-work) still apply.
+- Give a pass/fail finish condition, an isolated workspace, local permissions, and an exit such as `"stop after two hours or when blocked, and tell me what remains."`
 
 ## Steer in one line
 

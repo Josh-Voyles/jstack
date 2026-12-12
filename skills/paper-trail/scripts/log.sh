@@ -17,7 +17,7 @@ if [[ -n "$logdir" && "$logdir" != "." && ! -d "$logdir" ]]; then
 fi
 
 ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-# Strip tabs/newlines/CR so cells stay on one line, default empty/whitespace-only
+# Strip tabs and line breaks so cells stay on one line, default empty/whitespace-only
 # cells to "-", and prefix any cell whose first non-whitespace char a spreadsheet
 # would parse as a formula (=, +, -, @) with a single quote. The skill expects
 # this log to be read in spreadsheets, so attacker-controlled evidence (PR

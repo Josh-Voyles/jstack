@@ -12,5 +12,5 @@ Optimize for the intended, verifiable end state rather than preserving smooth in
 - Use this for planned rewrites and migrations with explicit phase boundaries
 - Declare where temporary breakage is acceptable
 - Keep high-signal checks for actively touched areas while migrating
-- Require full static and runtime verification at plan completion
-- **Stateful infrastructure and live SAP exception:** intermediate breakage applies only to local branches and stateless refactors, never to deployed AWS/GovCloud accounts, CloudFormation stacks, IAM/SCP boundaries, or running SAP/HANA/Pacemaker clusters. Always preserve stateful data and maintain a rollback path across cutover phases.
+- At completion, [verify the end state](prove-it-works.md) and report any unmet checks.
+- Limit temporary breakage to isolated work. Preserve persistent data and rollback options throughout a migration.

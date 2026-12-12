@@ -4,7 +4,7 @@
 
 The investigation phase is read-only. It produces a cited explanation or a recommendation.
 
-**AWS evidence precedence:** Follow [Safety Gates](../references/safety-gates.md) even if global `aws-investigation` loads. Use local evidence first. For an authorized live read, verify the intended AWS target before querying it. Live host checks and writes require separate approval.
+Start with local evidence. Verify the target before any authorized remote read per [Safety Gates](../references/safety-gates.md).
 
 1. Trace the code or evidence the question is about. For subsystem walkthroughs, follow the [**code-recon**](../../code-recon/SKILL.md) skill; for motivation questions, also route through the [**why**](../../why/SKILL.md) skill.
 2. Shape the answer to fit the question: answer focused questions directly with citations, use the optional five-heading layout (`Overview` / `Key Concepts` / `How It Works` / `Where Things Live` / `Gotchas`) for broad subsystem walkthroughs, or provide a recommendation with a tradeoffs table when deciding between alternatives.

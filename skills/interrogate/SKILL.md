@@ -16,7 +16,7 @@ Model the plan as a design tree where each decision unlocks or drops downstream 
 
 Work the tree in rounds. In each round, ask every open decision whose prerequisites are already settled. That set is the frontier. Hold any question whose answer depends on an unsettled upstream decision for a later round.
 
-Probe every branch that could lead to a wrong build: scope boundaries, user flows, data shapes, edge cases, failure modes, permissions, migrations, and rollout constraints. For AWS/GovCloud or SAP work, also branch on partition and `us-gov-west-1`/`us-gov-east-1` parity, FedRAMP High/IL4-5/ITAR/FIPS, RPO/RTO and HA/DR topology, SLES vs RHEL and STIG/SAP conflicts, stateful cutover vs greenfield, Overlay IP/VPC endpoints, and CAB/maintenance windows.
+Probe every branch that could lead to a wrong build: scope boundaries, user flows, data shapes, edge cases, failure modes, permissions, migrations, and rollout constraints. For stateful changes, ask what must survive a failed migration and how to roll back.
 
 ## Separate facts from decisions
 

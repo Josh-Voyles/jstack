@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # Make verifier
 
-Every serious project needs a scripted way to drive the real app and prove behavior: launch it, exercise a feature the way a user would, and capture evidence. This skill generates a canonical project-local skill in `.agents/skills/verify-<app>/`, adding a relative symlink `.claude/skills/verify-<app>` -> `../../.agents/skills/verify-<app>` when Claude Code is used so both harnesses share one copy without duplication. You write the generator's output for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app.
+Capture the steps another agent needs to exercise a workflow and inspect its result. Write for someone starting in a fresh checkout.
 
-**Laziness Protocol exit ramp:** skip generating a full `verify-<app>` skill and `features/` tree for tiny single-file scripts or libraries where `npm test`, `pytest`, or `bats` already proves the entire artifact end to end.
+**Laziness Protocol:** if existing commands already cover the requested behavior, show how to run them and skip generating another verifier.
 
 Follow [Safety Gates](../dev-mode/references/safety-gates.md) when generating or running a verifier. Use the local offline lane by default and keep any authorized live reads or explicitly approved live steps separate.
 
@@ -16,13 +16,13 @@ Follow [Safety Gates](../dev-mode/references/safety-gates.md) when generating or
 
 Answer these from the codebase and only ask the user what you cannot observe:
 
-- **Surface:** what does a user or operator actually touch? Infrastructure-as-code (AWS CDK stacks, CloudFormation templates, Ansible roles/playbooks, SSM documents), CLI/automation scripts (Python/Bash), an API/service, a web UI, or a library? A repo can have several; pick the primary one and note the rest.
-- **Run:** how does the repo build, synthesize, or start locally? Prefer the repo's own documented commands that satisfy the offline gate. Note required env vars, mock/local backends, seed data, and local AWS/partition context.
-- **Drive:** how can an agent verify it offline? Prefer existing harnesses: `Template.fromStack` matchers, `cdk-nag`, no-lookup CDK synth and saved-template diff, `cfn-guard`, Ansible `--syntax-check` with local fixtures, Molecule idempotence (`changed=0`), `bats` TAP, `pytest`/`moto`, or Playwright/curl/PTY against a local app.
-- **Observe:** what evidence can be captured? Synthesized CloudFormation templates and saved-template diffs, `cdk-nag` findings, Ansible/Molecule `changed=0` logs, TAP output, lint/security scan reports, exit codes, test outputs, terminal transcripts, response bodies, logs, or screenshots.
-- **Isolate:** can two instances run side by side (ports, private `chmod 700` data dirs)? If not, say so in the generated skill: refusing to double-drive a shared instance beats corrupting the user's session. Show how to run the actual command with egress denied, a clean environment and private home, and per-run output. See the [offline IaC example](references/feature-map-example/README.md#iac--cli-verifier-snippet-offline).
+- **Surface:** does the user interact with a CLI, library, web app, service, infrastructure definition, or automation? Pick the primary surface and note the others.
+- **Run:** how does the project build, render, or start locally? Identify its documented commands, inputs, and fixtures. Record variable names only, never secret values.
+- **Drive:** which existing checks can exercise that surface? Look for local runners, rendered plans, seeded inputs, and disposable emulators.
+- **Observe:** what would distinguish success from a no-op? Inspect resulting state, a plan diff, command output, a response, or a screenshot.
+- **Isolate:** can two instances run side by side with separate ports and private data? Keep real credentials and remote targets out of local infrastructure checks. See the [offline example](references/feature-map-example/README.md#iac--cli-verifier-snippet-offline).
 
-If the checkout doesn't build or start as-is, fix that first (or report it precisely) before generating; a skill written against a broken base teaches wrong steps. When an irrelevant missing asset blocks startup (a static dir the API never serves, a sample config), the generated skill may create it, clearly marked as verification scaffolding, and remove it in cleanup.
+If the checkout doesn't build or start as-is, identify the missing prerequisite. Continue with independent checks, such as rendering a local configuration or replaying a saved input. Keep any temporary verification fixtures separate from product code.
 
 ## 2. Generate the skill
 
@@ -30,18 +30,18 @@ Write the canonical skill at `.agents/skills/verify-<app>/SKILL.md` (and create 
 
 - **Launch:** the exact command that starts the app for verification, and how to tell it's ready (a log line, a prompt). Launch must reach a usable state from an empty data dir, including any migrations and seed data. Ready means usable, not just that a process answers. A database health check can pass while its init scripts are still running. Include teardown. For a short-lived CLI or TUI there is no server to keep alive: launch means build the binary (or install deps) once, then start each drive in its own isolated PTY or tmux session. For IaC repos, check the installed local toolchain and set up the offline runner and per-run scratch directory.
 - **Doctor:** one read-only check that answers "is this instance worth driving?": process up, right version/build, port owned by us, auth valid (or for IaC, local tool versions, fixtures, and offline isolation). An agent runs this first whenever anything looks off.
-- **Drive:** the harness recipe with real selectors and commands from this repo, not examples. Prefer stable handles over fragile positions: ARIA labels, data attributes, prompt strings, and route paths for UIs/CLIs; `Template.fromStack` matchers, `cdk-nag` packs, saved-template diffs, local Ansible fixtures or Molecule idempotence (`changed=0`), and `bats` TAP assertions for IaC and automation. Missing CDK context or baseline blocks the corresponding check.
+- **Drive:** the recipe with real selectors and commands from this repo. Prefer stable handles such as accessible names and route paths. For infrastructure and automation, compare a rendered plan with a saved baseline or rerun against a disposable fixture to check idempotency. If a secret, tool, or baseline is missing, skip only that check and explain the gap.
 - **Evidence:** what to capture for a proof and where it goes. State the proof standards: exercise the real user path, not internal setters or test-only endpoints; capture the action and the resulting state, not just the final screen; verify side effects (files written, rows inserted, messages sent) alongside what's visible; mocks only where a production boundary already isolates the external system. Label any unchecked external consumers as unverified. When the safe path is a dry-run or test mode, verify what it actually skips by observing (files, network, git refs) rather than trusting its name: some dry-runs still touch the network or open a browser.
 - **Cleanup:** how to tear down instances the run created. Never kill by process name; kill what you started. Cleanup removes instances and scratch state, never the evidence: proof artifacts survive the teardown, in a location the skill names.
 - **Helpers:** any script the skill ships is executable and its invocation is shown in the skill body. A helper the reader has to reverse-engineer is not a helper.
 
 ## 3. Seed the feature map
 
-Create `features/README.md` inside that `verify-<app>/` directory plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs; for IaC repos, index stacks, roles, SSM documents, or operational scripts with offline verification commands). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. If the seed data lacks a precondition that a journey needs, the journey reports a failure and the reason goes in that feature's `Gotchas`. Never weaken the journey to make it pass. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
+Create `features/README.md` in `verify-<app>/` and one file per feature, starting with the main workflows. Include relevant entry points such as routes, CLI commands, roles, and infrastructure definitions. Follow the [feature map example](references/feature-map-example/). Each file uses `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas` to explain how to reach the feature, exercise it, and confirm its result. Record missing preconditions instead of weakening checks. Report coverage separately for each entry point.
 
 ## 4. Prove the generated skill before handing it over
 
-Run its own instructions end to end once: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. After cleanup, confirm the evidence still exists at the named location; a cleanup that eats the proof fails this step. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable. If you proved it in a stand-in for the real target (a container in place of a fresh VM, a local stack in place of a remote one), list every setup step the stand-in did that the target will not. Those steps stay unverified until a run on the real target covers them.
+Run the instructions on one mapped feature: launch, check readiness, drive the feature, capture evidence, then clean up. Clean up failed attempts too. Confirm that the evidence survived teardown. Follow [Prove It Works](../dev-mode/references/principles/prove-it-works.md) to report what the run covered and what a fixture or emulator couldn't establish. If no feature could run, label the verifier a draft and name the smallest check needed to validate it.
 
 ## 5. Offer the maintenance loop
 

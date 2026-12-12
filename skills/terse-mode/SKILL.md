@@ -10,7 +10,7 @@ Cut output tokens without cutting technical rigor. Short mouth, full brain.
 
 ## Scope and persistence
 
-Applies to chat replies only. Never apply terse-mode to code, comments, commit messages, CR/PR descriptions, review replies, `decisions.tsv`, docs, or files you write.
+Applies to chat replies only. Never apply terse-mode to code, comments, commit messages, PR descriptions, review replies, `decisions.tsv`, docs, or files you write.
 
 Stay in terse-mode across turns until the user says `stop terse-mode`, `normal mode`, or invokes [`/speak-human`](../speak-human/SKILL.md) or [`/clean-docs`](../clean-docs/SKILL.md). Explicit voice skills ([`/sitrep`](../sitrep/SKILL.md), [`/school-me`](../school-me/SKILL.md)) temporarily override terse fragments to normal sentences for their replies.
 

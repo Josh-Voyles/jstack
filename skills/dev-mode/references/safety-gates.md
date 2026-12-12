@@ -1,41 +1,37 @@
 # Safety Gates
 
-Canonical execution, cloud-mutation, data-hygiene, and skill-precedence gates for `/dev-mode` and its workers.
-
 ## Scope
 
-Before any action, establish the exact workspace or artifact and target the user authorized. Reads, writes, and delegation inherit that scope. Give each delegate only the sources and targets it needs within that scope. Get authorization before expanding it. Unattended mode changes cadence only.
+Identify the requested workspace, artifact, and target. Keep reads, network access, writes, and delegation within the user's request and project rules. Carry those limits through handoffs, retries, and resumed work. Read-only work reports in chat without creating files or changing Git state.
+
+Apply project-specific instructions only to matching tasks. A more restrictive target policy takes precedence over a general grant. For a test-only task, establish isolation from trusted local evidence before contact. Never use another tool, delegate, or approval to bypass an excluded target.
 
 ## Local offline
 
-Proceed with scoped, reversible local work in a runner with network egress denied and no ambient credentials or access to credential stores. If isolation is unavailable, mark the offline check blocked.
+Proceed with authorized reversible edits, source inspection, and local checks. Check what a command actually does before running it. A dry run, build, or test can still contact external services.
 
-For CDK, run `cdk synth --strict --no-lookups` with scoped local context and mark synth blocked if context is missing. Diff the synthesized local assembly against a saved template for the same stack using `cdk diff --app <local-assembly> --no-lookups --method=template --template <saved-template> <stack>`. Mark the diff blocked if the local baseline is missing. Never fall back to cloud lookups or a live diff. Protected `cdk.context.json` files and saved templates still follow [Data hygiene](#data-hygiene).
+For checks capable of reaching real infrastructure or credential stores, use isolated fixtures or a disposable local emulator with synthetic data, no ambient credentials, and external egress denied. Pin the local endpoint and prevent fallback to remote services. If isolation, a secret, a tool, or a fixture is missing, skip only that check. Continue independent work and [report the gap](principles/prove-it-works.md).
 
 ## Authorized live reads
 
-Query only live sources and targets the user has authorized. For AWS, establish the intended profile, account ID, partition, and region from that scope before STS or any AWS request. Pin `--profile` and `--region` on `aws configure list` to verify the effective profile and region, then on `aws sts get-caller-identity` to verify the account ID and ARN partition. Stop before querying if any field is missing or mismatched. Keep the verified profile and region pinned for the query.
-
-A CDK template diff without a saved template reads the live stack. Use `cdk diff --no-lookups --method=template` on a local assembly with the named stack and verified profile, account, and region for that authorized read. Default `cdk diff` can create and delete a CloudFormation change set and requires explicit approval.
+Read a remote source only within the user's scope. Verify the exact destination, environment, and identity before querying. Stop on a mismatch or unknown target. Access to status or logs does not authorize running commands on a host.
 
 ## Always pause
 
-Get explicit operator approval naming the command or effect and its exact target before any live execution, external write, or irreversible action, even in dev or sandbox accounts. For an AWS write, verify and pin the target as in [Authorized live reads](#authorized-live-reads) before executing the approved command.
+Get explicit permission for the exact effect and target before executing on a real host, deploying, writing externally, or taking an irreversible action. This includes commands against real inventory even in check mode, data deletion, publishing reviews, pushing, merging, and sending messages. A grant for one action does not cover another.
 
-- **Mutating AWS, CDK, CloudFormation, SSM, IAM, KMS, EC2, S3, and networking commands:** `cdk deploy`, `cdk destroy`, `cdk bootstrap`, `cdk refactor`, `cdk import`, default `cdk diff` (Change Set mode), `aws ssm send-command`, `aws ssm start-automation-execution`, `aws ssm start-session`, `aws ssm create-document`, `aws ssm update-document`, `aws ssm delete-document`, `aws ssm put-parameter`, `aws ssm delete-parameter`, State Manager and Patch Manager mutations, and any other CloudFormation, IAM, KMS, EC2, S3, or networking write.
-- **Live host, OS, Ansible, and SAP/HA cluster commands:** any Ansible run against a real inventory, including `ansible-playbook --check` with or without `--diff` (`check_mode: false` tasks still run); ad-hoc Ansible on live hosts; read-only SSM Run Command on live AWS/SAP hosts; SSH/SSM shell commands; and `HDB`, `hdbnsutil`, `sapcontrol`, `pcs`, or `crm` on live hosts.
-- **Irreversible or externally visible actions:** rewrites of published branches (including force-pushes to shared branches), forge comments and review publication, deploys, CR/PR merges, data deletion, team chat posts, ticket/SIM updates, and customer messages.
-- **Sole merge exception:** An explicit operator merge grant naming a specific GitHub PR, stack, or queue (`Ship stack` / `PR autopilot` full mode). This exception never applies to `code.amazon.com` CRs, AWS/CDK/SSM/Ansible/SAP mutations, live-host commands, deploys, or GitHub-hosted AWS/GovCloud/SAP infra repos where merge triggers a deploy pipeline.
+For [Ship stack](../playbooks/ship-stack.md) and [PR autopilot](../playbooks/pr-autopilot.md), a merge grant must name the GitHub PR, stack, or queue. Hand off when merging could deploy, the pipeline's effects are unknown, or project policy requires human release.
+
+## Unattended work
+
+Default to isolated local changes, checks, and a draft handoff. Commit only if authorized. An unattended request changes cadence, never permissions. Set a checkable finish condition and use the caller's budget, or cap the run at five attempts if none was given.
+
+Stop on success, an operator stop, the budget limit, two attempts without new evidence, or when no permitted work remains. Pause affected work on a scope conflict, unexpected user edits, or a decision only the user can make. Report the current state and the next check. Never weaken required checks or expand scope to finish.
 
 ## Data hygiene
 
-Applies across FedRAMP, DoD IL4-IL5, ITAR, and CUI environments:
-
-- Never commit or paste credentials, CUI, or customer-identifying AWS account IDs, ARNs, private IPs, or SAP SIDs/hostnames into CR/PR descriptions, committed `decisions.tsv` logs, external web queries, or world-readable `/tmp` files.
-- Never commit protected values in CDK context files or saved templates.
-- Store sensitive temporary captures and working files only in private `chmod 700` scratch directories.
+Keep secrets, private infrastructure details, and identifying data out of commits, review text, external queries, and logs. Use private scratch directories for sensitive artifacts. Redact before sharing. Remove only temporary files created for this task.
 
 ## Global skill precedence
 
-- Official global `aws-*` skills supply AWS service mechanics, but `pstack_mod` GovCloud and SAP guardrails override partition (`aws-us-gov`), FIPS endpoints, `cdk.context.json` and CUI hygiene, CloudFormation telemetry markers (`AWSToolsMetrics`), `/tmp` logging, `aws sts get-caller-identity` + `aws configure list` prechecks, and Always-Pause gates.
-- In engineering sessions, `dev-mode`, `unslop`, `clean-docs`, and `kill-comments` override ambient prose styles or competing review plugins.
+For engineering output, apply `unslop`, `clean-docs`, and `kill-comments` within the user's requested style and scope. Other skills can supply techniques, never additional permissions.

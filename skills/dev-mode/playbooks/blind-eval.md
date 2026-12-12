@@ -24,7 +24,7 @@
 7. **Read every candidate output yourself** end to end. Compare to the judge's verdict. Disagreement means a model is biased or the rubric is ambiguous. When output quality is human-read prose or judgment, include blinded baseline-vs-variant pairs so the operator can judge quality directly. Synthesize.
 
 **Isolated CLI runners (prevent host global skill contamination):**
-When evaluating skills, host global skills (`ai-output-humanization`, `ponytail*`, `aws-*`, or a globally installed copy of the skill under test) can leak into blinded A/B arms. Run candidates in isolated per-arm CLI profiles pointing only at the sanitized working directory:
+Global skills, including another copy of the skill under test, can leak into blinded A/B arms. Run candidates in isolated per-arm CLI profiles pointing only at the sanitized working directory:
 
 - **OpenCode V2:** set a fresh `HOME` and per-arm `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, and `XDG_CACHE_HOME`. Supply only the approved model connection and experiment configuration. Run `opencode run --archived --format json --standalone -m <provider/model> "<prompt>"` from the arm's workspace. Confirm the active service and skill sources in that runtime and keep stdout as the JSONL trace.
 - **Claude Code:** set an isolated `CLAUDE_CONFIG_DIR` per arm and run `claude -p --output-format stream-json --verbose "<prompt>"`.

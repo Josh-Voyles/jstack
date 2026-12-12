@@ -1,106 +1,53 @@
 # Run work while you sleep
 
-This is the payoff for everything before it. An agent you can trust to verify its own work is an agent you can leave alone with a hard task. What makes that safe isn't hope. It's a checkable finish condition, an isolated git worktree, and a decision log you audit in the morning.
+Pick a task with a local check you trust. A parser migration is a good candidate if you can count the remaining callers and replay fixtures. “Improve the parser for four hours” gives the agent a deadline but no way to tell when it has succeeded.
 
-## Earn the trust before the loop
-
-A loop you don't trust just produces unchecked work faster, and the mess compounds with every iteration. Before you leave one running, check that it has earned it:
-
-- You've done the task once by hand, or watched an agent do it, so you know what good looks like.
-- The agent has the tools and signals you'd use yourself: the verification skill, the profiler, the logs.
-- Every stage proves its work and can stop the line when the work misses the bar.
-- You've read a few transcripts and turned the repeated failures into tools, skills, or checks.
-
-Make the loop autonomous only after all four hold. Until then, run it while you watch.
-
-## The overnight contract
-
-A good handoff has the goal, the finish condition, permissions, and an escape hatch. It doesn't need to be long:
+## Hand off one task
 
 ```text
-/dev-mode im going to bed. migrate every caller to the new parser in a fresh worktree off <base>.
-done means zero old callers, all parser fixtures pass, old api deleted.
-keep a decision log and commit in that worktree. keep the run local.
-keep iterating until done. if you're truly stuck after a few hours, stop and write up why.
+/dev-mode I'm stepping away. Migrate callers to the new parser in a fresh worktree off main.
+Done means no old callers, all parser fixtures pass, and the obsolete API is gone.
+Keep a local decision log. Don't commit or use the network.
+Stop after five attempts or two hours, whichever comes first. If blocked, report why.
 ```
 
-Walk through what each line buys you:
+[Run to done](../../skills/dev-mode/playbooks/run-to-done.md) handles one task. Give it a workspace, a finish check, the changes it can make, and a limit. If you want local commits, say so. “I'm stepping away” changes how often the agent checks in. The [permissions](../../skills/dev-mode/references/safety-gates.md#unattended-work) still come from your request.
 
-- "im going to bed" sets the cadence. The agent keeps working within the same permissions. The [Safety Gates](../../skills/dev-mode/references/safety-gates.md) still apply.
-- "done means..." turns the goal into checks every iteration can run.
-- "fresh worktree off `<base>`" keeps the run from colliding with anything else you have open.
-- "keep the run local" excludes network access. The prior sentence authorizes a decision log and commits in the named worktree. A report-only request would return findings in chat.
-- The [Run to done playbook](../../skills/dev-mode/playbooks/run-to-done.md) drives a single unattended task against that finish condition (using `schedule` in Antigravity, or `rex`, cron, or an explicit iteration loop on OpenCode, Codex, and Claude Code).
-- The escape hatch lets it stop at a genuine dead end and write up why, which beats eight hours of creative goal reinterpretation.
+The agent checks the starting state, makes one small change, and reruns the deciding check. It keeps progress and undoes only its own unsuccessful edits. It stops when the check passes, you ask it to stop, the budget runs out, or two attempts produce no new evidence. If you leave out the budget, the default is five attempts.
 
-For a multi-part or cross-cutting program that no narrower playbook fits, `/dev-mode` routes to [`/battle-plan`](../../skills/battle-plan/SKILL.md) to design the phases and wire in the decision log (proceeding immediately without pausing for a pre-run checkpoint when you already gave an overnight directive and a checkable done predicate on local reversible work).
+Suppose a fixture depends on a secret the agent doesn't have. It can still check callers and run the other fixtures. The handoff should name the blocked test and leave the migration unverified. The agent can't weaken that test or reach a live service to finish.
 
-To stop a run on purpose, tell the agent to pause. [Pause safely](../../skills/dev-mode/playbooks/pause-safely.md) stops at a safe boundary and leaves a resume capsule in chat. It writes a checkpoint only when you authorize the relevant local writes. In a fresh chat, [Resume work](../../skills/dev-mode/playbooks/resume-work.md) uses the capsule or note as evidence and follows the new request's permissions. Saying "keep going" never triggers a pause.
+## Pause or review the run
 
-## What the loop does all night
+Ask the agent to [pause safely](../../skills/dev-mode/playbooks/pause-safely.md) for a summary you can paste into a fresh chat. [Resume work](../../skills/dev-mode/playbooks/resume-work.md) checks the current state and uses the permissions in your new request.
 
-```mermaid
-flowchart TD
-    A[Check the finish condition] --> B[Make the smallest justified change]
-    B --> C[Verify against the real artifact]
-    C --> D{Progress?}
-    D -->|Yes| E[Commit]
-    D -->|No| F[Discard]
-    E --> G[Log one decision row]
-    F --> G
-    G --> A
-```
-
-One change, one check, one log row, every iteration. Changes that didn't help get discarded, not left to ride. A plateau means pivot, not stop, and the finish condition never quietly relaxes to declare victory.
-
-## The morning audit
-
-[`/paper-trail`](../../skills/paper-trail/SKILL.md) is what makes the run reviewable. Each row records the time, phase, decision, reason, an evidence pointer, and the result, in a TSV at `decisions.tsv` (or per-owner `.audit/<slug>.tsv` trails when several runs or owners share a directory, avoiding single-file write races). It stays local by default. Commit it when the work is ambitious enough that a reviewer needs the trail to trust the result.
-
-When you're back, ask for the run in review form:
+For a quick update, use [`/sitrep`](../../skills/sitrep/SKILL.md). For a decision you want to audit, ask:
 
 ```text
-/paper-trail catch me up on what you did last night
+/paper-trail why did we keep the last parser change? show the evidence and what still needs checking.
 ```
 
-When delegation is allowed, the skill uses an independent reviewer subagent to read the trail and transcript. Read the Attention section first, then the log rows it points at. You're auditing decisions, not re-reading the whole night.
+[`/paper-trail`](../../skills/paper-trail/SKILL.md) records each decision, reason, evidence, and result in `decisions.tsv` when file writes are allowed. Multiple owners use separate `.audit/<slug>.tsv` files. The logs stay local unless you authorize sharing them.
 
-For a quick status instead of an audit, run [`/sitrep`](../../skills/sitrep/SKILL.md) in the chat that ran the work. It reads only, and tells you in plain words what changed since your last message, with the screenshots and small diagrams the work produced. Then it lists each call waiting on you, such as a merge, an approval, or a choice between options, with its pick, the evidence, and the risk, so you can decide from the reply alone.
+## Hand off a PR queue
 
-## When the night holds a queue, not a task
+[PR autopilot](../../skills/dev-mode/playbooks/pr-autopilot.md) handles a named queue. Give each writer a separate workspace when delegating. Otherwise, the agent can work through the queue serially. An independent verifier must check each PR's head and base before it lands.
 
-The contract above drives one task to one finish condition. Some nights hold more: a queue of independent CRs/PRs or a whole program. One playbook and one skill scale the same trust up.
-
-[PR autopilot](../../skills/dev-mode/playbooks/pr-autopilot.md) assigns one owner to each change. Use isolated worker worktrees, per-owner `.audit/<slug>.tsv` trails, and periodic coordinator ticks only within the run's permissions. An independent verifier checks each landing head and base. Neither mode grants publishing, retargeting, or force-pushing.
-
-- **`stack` mode (default, always used on `code.amazon.com` and AWS/GovCloud/SAP infra repos, including GitHub-hosted infra repos where merge triggers a deploy pipeline):** Runs the allowed build and verification work, then hands off for operator review and ship. Only stack a branch when it builds on another change.
+**`stack` is the default.** The agent checks the changes locally and hands back drafts, evidence, and any open questions. It always hands off when a merge could deploy, its effects are unclear, or the project requires a human release.
 
 ```text
-/dev-mode autopilot the five changes below in stack mode. keep the work local; i'll publish and land it in the morning.
+/dev-mode check the five changes below in stack mode. Use local worktrees only.
+Hand back a draft for each change. Stop after two hours or when no permitted work remains.
 ```
 
-- **`full` mode (explicit GitHub merge grant on non-deploying repos only):** Runs independent changes off trunk and merges only verified heads against their verified bases.
+**`full` requires an explicit merge grant** for named PRs in a non-deploying GitHub repository. The grant covers only those merges. Pushing, retargeting, or replying to a review needs separate permission.
 
 ```text
-/dev-mode full autopilot for PRs 123 and 124 on github.com/<owner>/<repo>. i grant merge for those PRs after independent verification. stop if any other write is needed.
+/dev-mode full autopilot for PRs 123 and 124 on github.com/<owner>/<repo>.
+Read their status and merge only those PRs after independent verification and green CI.
+Stop after one hour or if any other write is needed.
 ```
 
-A whole program, such as a migration across many packages, has no playbook of its own. `/dev-mode` routes multi-part or cross-cutting programs to [`/battle-plan`](../../skills/battle-plan/SKILL.md), which designs one rigorous run for it:
-
-```text
-/dev-mode migrate every package to the new store. own it until each one is converted and verified. i'll check in twice a day.
-```
-
-## Coordinate multi-stream work
-
-When delegation is allowed, one coordinator can dispatch isolated workers to run workstreams in parallel. The coordinator leaves edits to the workers. Give each worker the exact workspace and artifact, permitted reads and network access, writes, and delegation. Leaf workers read [`worker.md`](../../skills/dev-mode/worker.md) first, plus any targeted stack or principle paths. Delegated playbook or PR owners also read `dev-mode/SKILL.md`.
-
-One prompt can carry a multi-stream effort from research through execution:
-
-```text
-/dev-mode refactor this repo so its architecture is more agent friendly. use /mistake-proof and /architect on past commits and review comments to find the mistakes agents make most here. use /jog-my-memory for context from past chats. answer open questions with prototypes instead of asking me. come back with a plan backed by real data. once i approve it, run it with autopilot (stack or full mode, ask me which).
-```
-
-**Pitfall:** a duration is not a finish condition. "work on this for 4 hours" gives the agent nothing to check, and you'll wake up to four hours of motion instead of a result. Give the loop a predicate that can pass or fail.
+For a larger project that doesn't fit either playbook, use [`/battle-plan`](../../skills/battle-plan/SKILL.md) to define phases and checks before starting.
 
 Next: [Steer with principle names](./08-principles.md).

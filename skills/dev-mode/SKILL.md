@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Dev mode
 
-Load any referenced skill by reading sibling `../<name>/SKILL.md` first, then project-local `.opencode/skills/<name>/SKILL.md`, `.claude/skills/<name>/SKILL.md`, or `.agents/skills/<name>/SKILL.md` (which supports split `--profile core` + `--profile aws-sap` installs), or via an explicit harness skill loader where supported. For `disable-model-invocation: true`, Claude Code hides the skill and blocks its `Skill` tool. OpenCode V2 keeps the skill available through the interactive `@skill-id` picker and explicit `skill` calls. In a headless run, verify the explicit load in the trace. Antigravity and Codex ignore the flag.
+Load referenced skills from `../<name>/SKILL.md` or the harness's skill loader. Use a project-local skill only when the user names it or its stated trigger matches the task. Respect explicit-only triggers. A named skill may live in `.opencode/skills/`, `.claude/skills/`, or `.agents/skills/` in the project. Missing optional skills never block the core workflow.
 
 ## Non-negotiables
 
@@ -20,13 +20,13 @@ The remaining triggers live only here:
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **fan-out**. Bakeoff → **war-game**. Contested design → **break-this**.
 - Long prose, docs, PR bodies, and reports → **unslop** (let `Writing the reply` below govern routine short chat turns). Docs, RFCs, and READMEs → **clean-docs**.
 - Before commit → strip AI slop from the diff (narrating comments, defensive guards for impossible states, dead compatibility shims, unrelated edits). Before review → apply the **kill-comments** rubric. Skip its reviewer when no comments or suppressions changed. In report-only reviews or without delegation, inspect the scoped diff yourself and report findings. Apply changes only when authorized.
-- Any change to AWS CDK, CloudFormation, Ansible, SSM, IAM/networking, or SAP infrastructure → route to **Infra change** (borrowing `Bug fix`'s offline root-cause repro or `Refactoring`'s characterization pin as needed) and follow `## Autonomy` below.
-- Editing stack files when the harness does not auto-load `paths:` skills → read the matching stack skill (checking sibling `../<name>/SKILL.md` first, then project-local `.opencode/skills/`, `.claude/skills/`, or `.agents/skills/` for split-profile installs): `strict-ts`, `cdk-govcloud`, `ansible-ops`, `aws-ssm`, `strict-python`, `strict-bash`. Read `sap-govcloud` strictly when SAP workloads (HANA, NetWeaver, ASCS/ERS, Pacemaker/STONITH, Backint, `saptune`, SAP STIG) are in scope.
-- Shipping infra, services, CLI, or UI → verify the artifact through the project's offline or authorized read-only infra gates, verification skill (`verify-*`), or executable harness. Check the harness's side effects against the caller's scope before running it.
+- Infrastructure, provisioning, inventory, or network policy changes → **Infra change**. Use the project's own build and verification commands.
+- Editing TypeScript, Ansible, Python, or Bash when the harness does not auto-load `paths:` skills → read the matching `strict-ts`, `ansible-ops`, `strict-python`, or `strict-bash` skill.
+- Before claiming success → check the artifact per [Prove It Works](references/principles/prove-it-works.md). Use the project's verifier (`verify-*`) or existing checks when safe. Distinguish local proof, emulation, and unverified behavior.
 - A number you measured → **sniff-test**.
-- CR or PR status, including `check on PR <number>` → **Babysit PR** in `check` mode. Use explicit `threads-only` or `drive` when requested. "Babysit this PR" or "get it green" selects `drive` unless the caller asks for a narrower pass. Landing a verified stack → **Ship stack**.
+- PR status, including `check on PR <number>` → **Babysit PR** in `check` mode. Use explicit `threads-only` or `drive` when requested. "Babysit this PR" or "get it green" selects `drive` unless the caller asks for a narrower pass. Landing a verified stack → **Ship stack**.
 - Review comments (human or automated) → judge each on its merits.
-- Long or unattended work → **paper-trail**.
+- Unattended work → **Run to done** for a single task or **PR autopilot** for a queue. Apply [stop conditions](references/safety-gates.md#unattended-work) to the whole run, including delegated work. Use **paper-trail** for long or unattended runs within the allowed write scope.
 
 ## Principles
 
@@ -34,7 +34,8 @@ Apply routine principles from the summaries below; open `references/principles/<
 
 **Core**
 
-- **Laziness Protocol.** Refactoring, sizing a diff, or tempted to add helpers, abstractions, layers, signal threading, or a new dependency. Exhaust what exists, bias to deletion, and make the smallest change that solves the problem.
+- **Laziness Protocol.** Before adding code, dependencies, or tests, check whether deletion or reuse solves the problem. Make the smallest complete change.
+- **Experience First.** Choose the result that makes the user's actual task easier. Include callers, operators, and maintainers.
 - **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
 - **Redesign from First Principles.** Integrating a new requirement into an existing design. Redesign as if it had been foundational from day one.
 - **Attack the Premise.** Two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it.
@@ -48,12 +49,12 @@ Apply routine principles from the summaries below; open `references/principles/<
 - **Model the Domain.** Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure (state machine, typed model, table or registry, reducer, boundary, the right collection) instead of scattered conditionals.
 - **Type System Discipline.** Designing types, signatures, validation, error handling, or framework adapters. Make illegal states unrepresentable, brand primitives, parse and guard external data at system boundaries, trust internal types, and keep business logic pure.
 - **Make Operations Idempotent.** Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
-- **Migrate Callers Then Delete Legacy APIs.** Introducing a new internal API while old callers exist. Migrate and delete in one wave.
+- **Migrate Callers Then Delete Legacy APIs.** Move known internal callers together. Migrate in phases for persistent state or external consumers.
 - **Separate Before Serializing Shared State.** Concurrent actors might write the same file, branch, key, or object. Eliminate the sharing first.
 
 **Verification**
 
-- **Prove It Works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
+- **Prove It Works.** Verify the claim against the strongest available evidence. Mark blocked checks and limit conclusions to what you observed.
 - **Fix Root Causes.** Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
 - **Sequence Work into Verifiable Units** (`references/principles/sequence-verifiable-units.md`). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
 - **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
@@ -102,17 +103,17 @@ Match the task to a playbook and open its steps at `playbooks/<title>.md` (title
 - **Hillclimb.** Scientific metric loop with one commit per win.
 - **Forensics.** Read-only live capture or profiling artifact diagnosis.
 - **Feature.** New or changed behavior from a named data shape.
-- **Infra change.** AWS CDK, CFN, Ansible, SSM, IAM, or SAP infra (takes precedence over Bug fix, Feature, and Refactoring).
+- **Infra change.** Infrastructure and configuration changes affecting deployed systems (takes precedence over Bug fix, Feature, and Refactoring).
 - **Refactoring.** Behavior-preserving structural change.
 - **Prototype.** Throwaway sketch to settle a design or empirical fork.
 - **Write skill.** Write or edit a `SKILL.md`.
 - **Blind eval.** Blinded A/B test of a skill or prompt edit.
-- **Babysit PR.** Check CR/PR status in one pass, handle review threads, or drive to merge-ready, according to the requested mode.
+- **Babysit PR.** Check PR status in one pass, handle review threads, or drive to merge-ready, according to the requested mode.
 - **Ship stack.** Verify a green stack and land or hand off bottom-up.
-- **Run to done.** Single unattended task driven to a checkable done predicate.
-- **PR autopilot.** Queue of independent CRs/PRs (safe verify/no-merge stack default; explicit GitHub merge-grant full mode).
+- **Run to done.** One bounded, unattended task with a checkable finish condition.
+- **PR autopilot.** PR queue with local verification and handoff by default. Full mode requires an explicit GitHub merge grant.
 - **Resume work.** Resume or take over a prior agent's in-flight work.
 - **Pause safely.** Cleanly suspend in-flight work on explicit request.
 - **Multi-phase plan.** Write an execution plan across phases or stacked PRs.
 - **Worktree cleanup.** Safety-gated pruning of stale worktrees and caches.
-- **Open PR.** Prepare a CR or PR from small ordered commits and publish when authorized.
+- **Open PR.** Prepare a PR from small ordered commits and publish when authorized.
