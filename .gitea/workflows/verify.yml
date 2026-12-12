@@ -1,0 +1,42 @@
+name: Verify
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure verification tools
+        run: |
+          set -euo pipefail
+          missing=()
+          for tool in git jq python3 shellcheck; do
+            if ! command -v "$tool" >/dev/null 2>&1; then
+              missing+=("$tool")
+            fi
+          done
+          if [[ ${#missing[@]} -gt 0 ]]; then
+            apt_cmd=(env DEBIAN_FRONTEND=noninteractive apt-get)
+            if [[ "$(id -u)" -ne 0 ]]; then
+              apt_cmd=(sudo "${apt_cmd[@]}")
+            fi
+            "${apt_cmd[@]}" update -qq
+            "${apt_cmd[@]}" install -y --no-install-recommends "${missing[@]}"
+          fi
+
+      - name: Validate repository
+        run: ./scripts/validate-repo.sh
+
+      - name: Run behavioral tests
+        run: python3 scripts/test-behavior.py -v
