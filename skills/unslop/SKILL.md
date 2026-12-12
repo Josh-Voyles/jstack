@@ -1,12 +1,16 @@
 ---
 name: unslop
-description: Cut AI tells from any writing.
+description: Remove AI prose tells, filler, and hedging from writing. Use for /unslop.
 disable-model-invocation: true
 ---
 
 # Unslop
 
 Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone.
+
+Follow the caller's scope and [Safety Gates](../dev-mode/references/safety-gates.md). In review, return observations and proposed wording in chat. Rewrite files in place only when file edits are authorized.
+
+In engineering outputs, `/unslop` overrides ambient prose or humanization skills (no em dashes, curly quotes, or academic flourishes). Exempt fenced code blocks, CLI flags, exact identifiers, error strings, and AWS/SAP acronyms (`HSR`, `ASCS/ERS`, `STONITH`, `RTO/RPO`, `IMDSv2`).
 
 Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 
@@ -18,7 +22,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 10. Don't force ideas into threes.
 11. One name per thing. Repeat it.
 12. No "from X to Y" unless X and Y sit on a real scale.
-13. No em dashes, en dashes, or hyphens used as dashes, and no parentheses in their place. Use a period or a comma.
+13. No em dashes, en dashes, or hyphens used as dashes, and no parenthetical prose asides in their place. Use a period or a comma. Concise technical qualifiers in parentheses (such as `us-gov-west-1 (GovCloud)` or `gp3 (250 MiB/s)`) are allowed.
 14. A colon goes before a list or an example, never mid-sentence as a connector.
 15. Don't bold every proper noun or acronym.
 16. No bold label and colon that restates its line ("**Performance:** Performance improved..."). A bold lead-in that ends in a period and adds new detail is fine.
@@ -30,7 +34,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 23. Cut filler. "In order to" becomes "to". Delete "it is important to note that".
 24. One hedge at most: "may".
 25. No generic conclusions. State specific plans or facts.
-26. No abstract metaphor nouns: substrate, wedge, vector, nexus, primitive, harness, surface, scaffolding, paradigm, ratchet, north star, flywheel. Use the concrete word.
+26. No abstract metaphor nouns: substrate, wedge, vector, nexus, primitive, scaffolding, paradigm, ratchet, north star, flywheel, or metaphorical "harness" and "surface" (literal engineering uses like test harness, agent harness, or API surface are fine). Use the concrete word.
 27. Say what it does, not how it feels. Name the mechanism or the number. Cut a sentence that could appear unchanged in another project's docs.
 28. One idea per sentence. Split a sentence the reader has to reread.
 29. Active voice. Name the actor unless it is unknown or doesn't matter.

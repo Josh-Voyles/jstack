@@ -1,6 +1,6 @@
 ---
 name: interrogate
-description: "Interview the user relentlessly in frontier rounds to stress-test a plan, design, or idea until every branch of the design tree is settled. Use for /interrogate, 'interrogate this', 'grill me', or 'stress-test this plan'."
+description: "Interview the user in frontier rounds until every branch of a design is settled. Use for /interrogate."
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Interview the user relentlessly about a plan, design, or idea until every branch of the design tree is settled and both sides share the same understanding.
 
-Stay read-only and stateless. Write no files, edit no code, and run no mutating commands. If the user has not stated a plan or idea yet, ask what they want to interrogate and wait.
+Stay read-only and stateless within the caller's scope and [Safety Gates](../dev-mode/references/safety-gates.md). Write no files, edit no code, and run no mutating commands. Use network reads only when allowed. If the user has not stated a plan or idea yet, ask what they want to interrogate and wait.
 
 ## Work the design tree in frontier rounds
 
@@ -16,13 +16,13 @@ Model the plan as a design tree where each decision unlocks or drops downstream 
 
 Work the tree in rounds. In each round, ask every open decision whose prerequisites are already settled. That set is the frontier. Hold any question whose answer depends on an unsettled upstream decision for a later round.
 
-Probe every branch that could lead to a wrong build: scope boundaries, user flows, data shapes, edge cases, failure modes, permissions, migrations, and rollout constraints.
+Probe every branch that could lead to a wrong build: scope boundaries, user flows, data shapes, edge cases, failure modes, permissions, migrations, and rollout constraints. For AWS/GovCloud or SAP work, also branch on partition and `us-gov-west-1`/`us-gov-east-1` parity, FedRAMP High/IL4-5/ITAR/FIPS, RPO/RTO and HA/DR topology, SLES vs RHEL and STIG/SAP conflicts, stateful cutover vs greenfield, Overlay IP/VPC endpoints, and CAB/maintenance windows.
 
 ## Separate facts from decisions
 
 Facts are your job. Decisions belong to the user.
 
-When working in a repository, check whether any open question can be answered from the codebase, git history, configuration, or docs before you ask it. Look up those facts first instead of asking the user. Send broad codebase reads to a read-only subagent so the main thread stays clean, and verify no files were modified.
+When working in a repository, check whether any open question can be answered from the in-scope codebase, Git history, configuration, or docs before you ask it. Send broad reads to a read-only subagent only when delegation is allowed. Pass its narrowed scope per the [worker brief](../dev-mode/worker.md). Otherwise read the relevant material yourself. Check that the worktree is unchanged from its starting state.
 
 Include discovered facts briefly in the questions they inform, with file paths when relevant. Never ask about something the repository or conversation already answers.
 

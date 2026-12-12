@@ -1,7 +1,7 @@
 ---
 name: strict-ts
-description: Strict TypeScript best practices. Use for /strict-ts or when reading or editing any .ts or .tsx file.
-paths: ["**/*.ts", "**/*.tsx"]
+description: Strict TypeScript type-system and boundary discipline. Use for /strict-ts or .ts/.tsx files.
+paths: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"]
 ---
 
 # Strict TypeScript
@@ -21,11 +21,11 @@ Apply the [**type-system-discipline**](../dev-mode/references/principles/type-sy
 | Type guards | Must verify the claim. A lying guard is worse than `as` because the bug hides behind a name that says it's safe. Name them `isX` or `hasX`. |
 | Exhaustiveness | Inline `const _exhaustive: never = x;` in default arms so the compiler errors when a new variant is added. |
 | `satisfies` over `as` | Validates the value without widening literal types. |
-| Boundary validation | Parse where data crosses in, into a named domain type. `Record<string, unknown>` (however spelled) stops at that parse. Trust types inside. See the [**boundary-discipline**](../dev-mode/references/principles/boundary-discipline.md) principle. |
+| Boundary validation | Parse where data crosses in, into a named domain type. `Record<string, unknown>` (however spelled) stops at that parse. Trust types inside. See the [**type-system-discipline**](../dev-mode/references/principles/type-system-discipline.md) principle. |
 | Schema-derived types | Reach for `Pick`/`Omit`/`Parameters`/`ReturnType`/`Awaited`/`typeof` before declaring a new interface. |
 | Object args | Pass objects, not positional, so argument order is self-documenting. Skip on hot paths (per-frame render, tokenizers, parsers). |
-| Real tests | Don't mock what you can run. Prefer the framework's real test primitives with leak/disposable checks, and verify UI in a running build. Mock only what you can't run locally. |
+| Real tests | Don't mock what you can run. Prefer the framework's real test primitives with leak/disposable checks, and verify behavior on a running build or real artifact. Mock only what you can't run locally. |
 | Structured telemetry | Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code. |
-| Minimal comments | No narrating comments, section banners, commented-out code, or `@ts-ignore` suppressions. Keep only public API doc comments, non-obvious external constraints, or issue links, written in plain English. See [`/fk-comments`](../fk-comments/SKILL.md). |
+| Minimal comments | No narrating comments, commented-out code, or silent `@ts-ignore`/`@ts-expect-error`/`eslint-disable` suppressions; read [`../kill-comments/SKILL.md`](../kill-comments/SKILL.md) directly for comment hygiene. |
 
 Examples: `references/patterns.md`.

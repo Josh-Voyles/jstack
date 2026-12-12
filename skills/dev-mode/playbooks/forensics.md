@@ -1,0 +1,18 @@
+### Forensics
+
+**You own the diagnosis. Read-only: observe the live system or captured artifact directly, never theorize from source alone.** The deliverable is a cited diagnosis, not a fix. Follow [Safety Gates](../references/safety-gates.md) throughout.
+
+1. **Acquire or load the signal (pick the matching path):**
+   - **Captured artifact (already exists; fixed dataset, do not re-run):** Identify the format and transform it into a queryable shape before reading (`sqlite3`/`jq`/`rg` for CloudTrail, CloudWatch Logs, SSM logs, Ansible `profile_tasks`, SAP HANA diagnosis dumps, `sosreport`, and `supportconfig` bundles; `perf`/`py-spy`/DevTools parsers for CPU profiles and `.json.gz`; sqlite dump per sample/frame/node for traces and heap snapshots).
+   - **Data hygiene and UTC correlation (dumps and bundles):** Extract `sosreport`, `supportconfig`, and HANA diagnosis dumps only into a private `chmod 700` scratch directory (`mktemp -d`), delete extracted files when done, and redact SAP SIDs, hostnames, AWS account IDs/ARNs, private IPs, and CUI before citing outputs (per [Safety Gates](../references/safety-gates.md)). Normalize and correlate UTC timestamps across `corosync.log`, `pacemaker.log`, HANA traces, and CloudTrail before attributing causality.
+   - **Live capture (read-only on the matching surface):**
+     - *Local services / Python / Linux / macOS processes:* `perf`, `strace -c`, `ss`, `journalctl` (Linux); `sample`, `lsof`, `log show` (macOS); `py-spy` and runtime CPU/memory profiles.
+     - *AWS / SSM / SAP:* Follow [Safety Gates](../references/safety-gates.md) before any AWS query: confirm account ID and partition via `aws sts get-caller-identity` AND active region/profile via `aws configure list`, then inspect read-only CloudWatch Logs/Metrics, CloudTrail, or SSM command history. **Always pause for operator approval before executing any command on a live AWS or SAP host** (including read-only SSM Run Command on production/GovCloud nodes, `crm_mon -1`, `pcs status`, or SAP/HANA host diagnostics). These gates take precedence over global `aws-investigation` and `aws-observability` skills: never run unapproved live probes, SSM sessions, or CloudWatch Dynamic Instrumentation.
+     - *Web / UI apps:* browser/CDP trace or heap snapshot via `verify-*`.
+2. **Reduce to the smoking gun.** Parse large artifacts in a subagent (lighter model tier when available) and keep the reduced finding in the main thread (the [**guard-the-context-window**](../references/principles/guard-the-context-window.md) principle). Isolate the hot call tree, failing IAM/network/route/STONITH call, retainer chain to a GC root, blocked thread wait reason, or idle spin loop.
+3. **Confirm the mechanism.**
+   - For captured artifacts: diff a paired before/after capture if available; otherwise mark the finding as the strongest hypothesis supported by the artifact, not a confirmed cause.
+   - For local disposable processes: use non-destructive instrumentation or a paired repro to confirm. Never hotfix, restart, fence, or inject live instrumentation into an AWS, GovCloud, or SAP host without explicit operator approval.
+4. **Attribute to source or infra definition.** Map the finding via symbols/config to file, symbol, line, CDK construct, Ansible task, SSM step, or OS/SAP parameter. A hot frame with no resolved source mapping is not yet a diagnosis; resolve symbols or state plainly that the artifact lacks them.
+
+**Reply:** mode (captured artifact vs live capture), signal/format, reduced finding, how the mechanism was confirmed (or whether it remains an artifact-backed hypothesis), source/config location, and artifact paths. No fix unless asked; hand back to Bug fix, Infra change, or Perf fix once the cause is known.

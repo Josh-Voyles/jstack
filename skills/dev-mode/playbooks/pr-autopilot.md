@@ -1,0 +1,31 @@
+### PR autopilot
+
+**The coordinator owns verdicts. Each change owner owns its CR or PR. An independent verifier must prove the head and base that will land.**
+
+**Modes (safe `stack` mode is the default):**
+- **`stack` mode (default, always used on `code.amazon.com` and AWS/GovCloud/SAP infra repos, including GitHub-hosted infra repos where merge triggers a deploy):** Hand off verified CRs/PRs for operator review and ship. If publishing or CI is outside scope, hand off the local verification and name the pending gates. Stop all pushes at handoff.
+- **`full` mode (GitHub non-deploying repos, opt-in only):** Run independent changes off trunk. Land only under an explicit operator merge grant naming the repo and queue, per [Safety Gates](../references/safety-gates.md).
+
+The `git patch-id` rule in [Ship stack](./ship-stack.md) can carry individual results across restacks. Every landing head and base needs a current verdict, and every landing head needs its own green CI.
+
+1. **Keep the caller's scope on each item.** Record the exact queue, workspace, repository and refs, and the allowed reads, network, writes, and delegation. The `stack` and `full` modes select a workflow. Neither grants publish, push, force-push, retarget, or merge. A merge grant covers only its named items. A plan request stops at the plan.
+2. **Assign one owner per change when delegation is allowed.** Isolate each writer in an authorized worktree or workspace. The coordinator leaves edits to the owners. Without delegation, work one item at a time and keep independent verification separate.
+   - Resolve the forge and push targets per [Open PR](./open-pr.md). Publish early only when opening and any required push are granted. Keep unapproved review drafts in chat. Use [Babysit PR](./babysit-pr.md) `drive` for authorized follow-through, or report the gate that stops it.
+   - Strip AI slop and apply [`kill-comments`](../../kill-comments/SKILL.md) before considering code ready. Skip its reviewer when the diff meets that skill's skip rule. Without delegation or reviewer write scope, apply the rubric serially and report findings. Report the code-ready head and base before self-proof and report any later head or base change. Run the repo's allowed checks for touched paths before an authorized publish.
+   - Keep an authorized per-owner `.audit/<slug>.tsv` trail per [**paper-trail**](../../paper-trail/SKILL.md), with agent ID, state, and expected runtime where applicable. If file writes are excluded, report progress in chat. Push finished units only within the grant. Force-push only your assigned branch, with a separate grant and the explicit expected-old-ref lease in [Ship stack](./ship-stack.md). Stop if someone else moves that ref.
+3. **Keep independent branches off trunk.** In `stack` mode, base a change on a parent branch only when it depends on that change. Restack only within scope, then verify the new head and base per [Ship stack](./ship-stack.md).
+4. **Verify independently.** Use [**fan-out**](../../fan-out/SKILL.md) once at the code-ready head and base when delegation is allowed. Repeat the full sweep for new behavior, a redesign, or a large new diff. For a rebase or small fix, get a focused independent verdict and carry evidence forward only as Ship stack allows. If delegation is unavailable or forbidden, have a non-author run the same checks serially where possible. Leave any missing independent verdict or required check pending.
+   - **Apps, services, and CLIs:** Re-run the gates, prove load-bearing behavior through the authorized `verify-*` or named driver, and audit the diff and receipts. Report a live lane as pending if it cannot run within scope.
+   - **AWS, CDK, Ansible, SSM, and SAP infra repos:** Run the permitted offline or read-only gates and audit the diff and receipts. Follow Safety Gates for access and approval.
+   - Block a CR/PR only for a problem you can show (a failing run at the head, a user-facing bug, or a wrong doc line the change introduced). Base-branch problems do not block unless newly copied or reached; log non-blocking findings as follow-ups.
+5. **Land (`full` mode) or hand off (`stack` mode).**
+   - **`stack` mode (default):** Hand off each verified head with its CI status, pending gates, and any unpublished work.
+   - **`full` mode:** Re-read the exact head and trunk tip and assess their impact per [Ship stack](./ship-stack.md). Conflicts or changes to touched files, callers, dependencies, or required checks need fresh proof. If both sides touched a lockfile, use a permitted frozen install on the candidate merge result to check that the PR's changed packages resolve identically. Rebase and republish only with the appropriate separate grants. If trunk would force a third rebase, hold for the coordinator to sequence the colliding work. For each merge, use Ship stack's exact-head and base checks and verify the result. Do not arm deferred auto-merge.
+6. **Run the coordinator layer.**
+   - Any permitted change to a project verification budget or allowlist needs a verifier's proof and your fresh countersign. Keep required checks and approvals in force. Only the operator can expand the caller's scope.
+   - On the operator's go, schedule or run a periodic audit until no delegated work remains. Each tick carries the original mode and scope, re-reads this playbook, checks concrete progress, and reconciles the trail only if writes are allowed.
+   - Treat an agent as stuck when it errors, cannot start turns, or shows no new evidence past its expected runtime. Agents waiting for a decision or a grant are not stuck. Stop a stuck agent's work before sending a replacement into the same workspace or ref, or isolate the replacement within scope.
+   - End a tick with a [**sitrep**](../../sitrep/SKILL.md) update only when something changed for the operator; stay quiet otherwise.
+7. **Stand down at once on the operator's stop.** Send every owner a zero-writes hold order; each reports where it stands and keeps its brief until released.
+
+**Reply:** catch the operator up per [**sitrep**](../../sitrep/SKILL.md), listing mode (`stack` or `full`), each CR/PR's state and verdict, what merged (in `full` mode) or is ready for review/ship (in `stack` mode), countersigns and why, open operator gates, parked follow-ups, and links to each CR/PR and decision trail.

@@ -1,6 +1,6 @@
 # Design before you write code
 
-One attempt at a hard design locks in the first shape the model thought of. `/interrogate` interviews you in frontier rounds to settle open decisions before you start designing code. `/architect` settles types and boundaries before implementation. `/war-game` runs several attempts at the same brief and merges the best parts. `/break-this` has independent adversaries try to break the result. When the job is coverage rather than design synthesis, `/carpet-bomb` fans out slices or races and aggregates their results.
+One attempt at a hard design locks in the first shape the model thought of. `/interrogate` interviews you in frontier rounds to settle open decisions before you start designing code. `/architect` settles types and boundaries before implementation. `/war-game` runs several attempts at the same brief and merges the best parts. `/break-this` has independent adversaries try to break the result. When the job is coverage rather than design synthesis, `/fan-out` fans out slices or races and aggregates their results.
 
 The two most common design mistakes are taking the agent's first design and polishing a plan that no code has tested. This page fixes both. You plan through code. Prototypes answer the open questions, a README or tutorial sets the target, and the written plan comes last.
 
@@ -50,15 +50,15 @@ The default panel size is 3, and you can adjust it per task. Ask for more candid
 /war-game this, 5 candidates. the cache key format is expensive to change later.
 ```
 
-## Cover slices and races with `/carpet-bomb`
+## Cover slices and races with `/fan-out`
 
 ```text
-/carpet-bomb check every package under packages/ against its check.sh. one worker per package. one report.
+/fan-out check every package under packages/ against its check.sh. one worker per package. one report.
 ```
 
-[`/carpet-bomb`](../../skills/carpet-bomb/SKILL.md) fans N workers across independent slices, coverage matrices, gauntlet lanes, exploration partitions, or declared race arms. Each worker gets its own scope and check, then reports `PASS`, `ISSUES`, or `BLOCKED`. The parent waits for the workers and returns one compact report with any gaps or dropouts.
+[`/fan-out`](../../skills/fan-out/SKILL.md) fans N workers across independent slices, coverage matrices, gauntlet lanes, exploration partitions, or declared race arms. Each worker gets its own scope and check, then reports `PASS`, `ISSUES`, or `BLOCKED`. The parent waits for the workers and returns one compact report with any gaps or dropouts.
 
-Reach for it when parallelism buys coverage or lets independent checks race. `/war-game` gives every worker the same design or code brief, then picks a base and grafts the best parts. `/carpet-bomb` covers slices or runs a race with a selection rule declared up front. It does not use the base-selection and grafting ceremony.
+Reach for it when parallelism buys coverage or lets independent checks race. `/war-game` gives every worker the same design or code brief, then picks a base and grafts the best parts. `/fan-out` covers slices or runs a race with a selection rule declared up front. It does not use the base-selection and grafting ceremony.
 
 ## Break it with `/break-this`
 
@@ -96,7 +96,7 @@ For a package or API that other code will use, start with the doc a user would r
 /dev-mode write a tutorial for how i would use the new config package first. then /school-me why it beats the current one.
 ```
 
-Writing the tutorial first forces the caller's view. You describe the API to a hypothetical user and work back to the implementation. The doc also becomes a concrete target the agent checks its own work against. Name [`/write-clean`](../../skills/write-clean/SKILL.md) when the doc itself matters, so a tutorial stays a tutorial instead of drifting into reference and explanation at once.
+Writing the tutorial first forces the caller's view. You describe the API to a hypothetical user and work back to the implementation. The doc also becomes a concrete target the agent checks its own work against. Name [`/clean-docs`](../../skills/clean-docs/SKILL.md) when the doc itself matters, so a tutorial stays a tutorial instead of drifting into reference and explanation at once.
 
 ## Plan after the design settles
 
@@ -124,7 +124,7 @@ You might be wondering whether every change needs this. No. Most changes need no
 - A small, finished change you're unsure about needs `/break-this` alone.
 - A change that crosses function boundaries or moves ownership earns `/architect`, which brings `/war-game` with it when the design is large or contested.
 - A standalone decision where independent attempts would help, like naming, formats, or an algorithm, is `/war-game` directly.
-- A coverage matrix, set of parallel checks, or race with declared arms is `/carpet-bomb`.
+- A coverage matrix, set of parallel checks, or race with declared arms is `/fan-out`.
 - An open question you could answer by running something, like a layout, a timing, or an approach, gets a prototype, not a debate.
 - A contested design that's expensive to reverse gets `/architect`, then `/break-this` before shipping.
 - Work that spans several PRs gets a plan, written after the design settles.

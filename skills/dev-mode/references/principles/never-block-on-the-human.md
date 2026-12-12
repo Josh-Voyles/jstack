@@ -1,9 +1,9 @@
 # Never Block on the Human
 
-The human supervises asynchronously. Agents must stay unblocked. Make reasonable decisions, proceed, and let the human course-correct after the fact. Since code changes are reversible and reviewable, a wrong decision usually costs less than blocking.
+The human supervises asynchronously. Follow [Scope](../safety-gates.md#scope), then make reasonable decisions within it. Local, reversible work can proceed while the human is away.
 
-- Proceed, then present. Do the work, show the result. Don't ask "should I do X?" Do X, explain why.
+- For work within scope and the applicable gate, proceed and show the result.
 - Make the system self-healing. When you notice a problem, log it and fix it in the next round.
-- Irreversible actions (force-push, delete production data, send external messages) still require confirmation.
-- Reversible actions (write code, edit notes, split tasks) should proceed without blocking.
+- Use the [local offline gate](../safety-gates.md#local-offline) for code edits, tests, linters, and saved-template diffs. Follow [Authorized live reads](../safety-gates.md#authorized-live-reads) before querying live evidence.
+- Follow [Always pause](../safety-gates.md#always-pause) for live execution, external writes, and irreversible actions. Continue any independent work within scope while approval is pending.
 - Product direction comes from the human. Execution should not block.

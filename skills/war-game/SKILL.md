@@ -1,12 +1,12 @@
 ---
 name: war-game
-description: "Spawn N parallel candidates at the same task, pick a base, graft the strongest parts of the losers into it. Use for /war-game, 'war-game this', or when one attempt at a non-trivial artifact would lock in the wrong shape."
+description: "Spawn N parallel candidates on one task, pick a base, and graft winners. Use for /war-game."
 disable-model-invocation: true
 ---
 
 # War game
 
-Open a task checklist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
+Open a task checklist (or track inline if no checklist tool is available) with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything. Read [`../dev-mode/references/safety-gates.md`](../dev-mode/references/safety-gates.md) first so standalone runs keep all **Always pause** and data hygiene rules intact.
 
 ## Phase A: Frame
 
@@ -15,11 +15,11 @@ Every candidate gets the same prompt, so the prompt is the contract.
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
 3. Choose the candidate count (default 3; spawn more for multiple design directions, fewer for narrow tasks). When the harness supports multi-model subagents, assign diverse models/vendors across seats; otherwise run fresh independent subagents on the default model and note that cross-vendor diversity was unavailable.
-4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/war-game-<slug>/candidate-<n>/`), per the [**separate-before-serializing-shared-state**](../dev-mode/references/principles/separate-before-serializing-shared-state.md) principle.
+4. Give each candidate its own isolated output location: a git worktree where possible, otherwise a gitignored project scratch dir (`.scratch/war-game-<slug>/candidate-<n>/`) or a private `chmod 700` dir created with `mktemp -d` under `${TMPDIR:-/tmp}` (never world-readable `/tmp` paths), per the [**separate-before-serializing-shared-state**](../dev-mode/references/principles/separate-before-serializing-shared-state.md) principle.
 
 ## Phase B: Fan out
 
-Spawn all N candidate subagents in parallel (in the background when supported), each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
+Spawn all N candidate subagents in parallel (in the background when supported), each with `Read <dev-mode-dir>/worker.md before anything else.` as its first line (pointing to [`../dev-mode/worker.md`](../dev-mode/worker.md)), plus the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected. Pass the same `worker.md` first line to the Phase C judge so every spawned subagent inherits operator safety gates even when `war-game` runs standalone.
 
 If a candidate produces no output, proceed with N-1 and note the dropout.
 

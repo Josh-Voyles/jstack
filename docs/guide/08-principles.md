@@ -1,8 +1,8 @@
 # Steer with principle names
 
-This skill pack bundles 24 principles as reference docs under `skills/dev-mode/references/principles/`. `/dev-mode` reads their index at the start of every multi-step task, opens the reference file for any rule the task triggers, and names each applied principle in its reply along with the decision it changed.
+This skill pack bundles 21 principles as reference docs under [`skills/dev-mode/references/principles/`](../../skills/dev-mode/references/principles/). `/dev-mode` indexes all 21 inline, opens a principle's reference file on demand for non-trivial decisions, stateful-infra exceptions, or edge cases, and cites a principle in its reply only when it actually changed a concrete decision.
 
-You don't invoke principles. You use their names to steer. Each name points at a complete rule the agent has already read, so one phrase redirects the work more precisely than a paragraph of instructions.
+You don't invoke principles. You use their names to steer. Each name points at a specific rule, so one phrase redirects the work more precisely than a paragraph of instructions.
 
 ## Steering in practice
 
@@ -24,49 +24,18 @@ Say two parallel attempts are about to write to the same branch:
 separate before serializing shared state. give each attempt its own worktree, no locks.
 ```
 
-Each phrase lands because the rule behind it is specific. The agent still has to say, in its reply, which decision the rule changed. A principle citation with no decision behind it means the agent named the rule without applying it.
+Each phrase lands because the rule behind it is specific. The agent must name which concrete choice the rule changed. A principle citation with no decision behind it means the agent named the rule without applying it.
 
-## The 24, briefly
+## How the 21 are grouped
 
-The core principles decide how much to build and when to rethink the design:
+The canonical one-line index of all 21 principles lives in [`dev-mode/SKILL.md`](../../skills/dev-mode/SKILL.md#principles), with detailed rules, litmus tests, and stateful-infra exceptions in [`skills/dev-mode/references/principles/`](../../skills/dev-mode/references/principles/):
 
-- [Laziness Protocol](../../skills/dev-mode/references/principles/laziness-protocol.md) prefers deletion and the smallest change that solves the problem.
-- [Foundational Thinking](../../skills/dev-mode/references/principles/foundational-thinking.md) chooses the core data structures before writing logic.
-- [Redesign from First Principles](../../skills/dev-mode/references/principles/redesign-from-first-principles.md) integrates a new requirement as if it had been there from day one.
-- [Attack the Premise](../../skills/dev-mode/references/principles/attack-the-premise.md) writes down the premise that two or more failed fixes shared and tests it directly before the next fix.
-- [Subtract Before You Add](../../skills/dev-mode/references/principles/subtract-before-you-add.md) removes dead weight before building on top of it.
-- [Minimize Reader Load](../../skills/dev-mode/references/principles/minimize-reader-load.md) collapses layers and hidden state a reader must hold in their head.
-- [Outcome-Oriented Execution](../../skills/dev-mode/references/principles/outcome-oriented-execution.md) converges rewrites on the target design instead of preserving throwaway compatibility states.
-- [Experience First](../../skills/dev-mode/references/principles/experience-first.md) chooses the user's result over implementation convenience.
-- [Exhaust the Design Space](../../skills/dev-mode/references/principles/exhaust-the-design-space.md) builds two or three competing prototypes when there's no precedent.
-- [Build the Lever](../../skills/dev-mode/references/principles/build-the-lever.md) builds the script that does or proves the work, so a reviewer can rerun it. When an agent keeps doing the same thing by hand, have it write the tool or skill it wishes it had. If a script can do a step the same way every time, use the script, and save agents for the judgment calls.
+- **Core (8):** sizing diffs, choosing data structures, first-principles redesign, deleting before adding, testing premises, and building rerunnable levers (`Laziness Protocol`, `Foundational Thinking`, `Redesign from First Principles`, `Attack the Premise`, `Subtract Before You Add`, `Minimize Reader Load`, `Outcome-Oriented Execution`, `Build the Lever`). For stateful cloud or SAP resources, `Redesign from First Principles`, `Subtract Before You Add`, and `Outcome-Oriented Execution` enforce expand-then-contract with `RemovalPolicy.RETAIN` or phased cutover and a verified rollback path instead of destructive replacement or live breakage.
+- **Architecture (5):** state modeling, type discipline with boundary guards and pure internal business logic, idempotency, one-wave migrations (with stateful cloud/SAP expand-then-contract exceptions), and eliminating shared mutable state (`Model the Domain`, `Type System Discipline`, `Make Operations Idempotent`, `Migrate Callers Then Delete Legacy APIs`, `Separate Before Serializing Shared State`).
+- **Verification (5):** real-artifact proof, root-cause fixes, verifiable commit units, behavior-focused tests, and vetting measurements via [`/sniff-test`](../../skills/sniff-test/SKILL.md) (`Prove It Works`, `Fix Root Causes`, `Sequence Work into Verifiable Units`, `Test Behavior, Not Implementation`, `Explain the Number`).
+- **Delegation (2):** subagent context hygiene and staying unblocked on reversible work (`Guard the Context Window`, `Never Block on the Human`).
+- **Meta (1):** encoding repeated lessons as lints, types, checks, or scripts via [`/mistake-proof`](../../skills/mistake-proof/SKILL.md) (`Encode Lessons in Structure`).
 
-The architecture principles decide where state, validation, and compatibility live:
-
-- [Model the Domain](../../skills/dev-mode/references/principles/model-the-domain.md) encodes repeated rules in one structure, not scattered conditionals.
-- [Boundary Discipline](../../skills/dev-mode/references/principles/boundary-discipline.md) validates at the boundary and trusts internal types.
-- [Type System Discipline](../../skills/dev-mode/references/principles/type-system-discipline.md) makes illegal states unrepresentable.
-- [Make Operations Idempotent](../../skills/dev-mode/references/principles/make-operations-idempotent.md) converges retries on the same end state.
-- [Migrate Callers Then Delete Legacy APIs](../../skills/dev-mode/references/principles/migrate-callers-then-delete-legacy-apis.md) migrates and deletes in one wave.
-- [Separate Before Serializing Shared State](../../skills/dev-mode/references/principles/separate-before-serializing-shared-state.md) removes the sharing before adding coordination.
-
-The verification principles define what counts as proof:
-
-- [Prove It Works](../../skills/dev-mode/references/principles/prove-it-works.md) verifies the real artifact, not a proxy.
-- [Fix Root Causes](../../skills/dev-mode/references/principles/fix-root-causes.md) reproduces and traces to the cause before changing code.
-- [Sequence Work into Verifiable Units](../../skills/dev-mode/references/principles/sequence-verifiable-units.md) ends each small unit in a check before starting the next.
-- [Test Behavior, Not Implementation](../../skills/dev-mode/references/principles/test-behavior-not-implementation.md) asserts what the code's users can observe, so a test fails when that behavior breaks and survives a change to the internals.
-- [Explain the Number](../../skills/dev-mode/references/principles/explain-the-number.md) names what limits a measured number and rules out that it measured something else, before anyone trusts or reports it. [`/sniff-test`](../../skills/sniff-test/SKILL.md) turns it into seven questions you answer from real runs.
-
-The delegation principles keep parallel work sane:
-
-- [Guard the Context Window](../../skills/dev-mode/references/principles/guard-the-context-window.md) routes bulk reading to subagents and keeps findings in the main chat.
-- [Never Block on the Human](../../skills/dev-mode/references/principles/never-block-on-the-human.md) proceeds on reversible work and presents the result.
-
-And one meta principle:
-
-- [Encode Lessons in Structure](../../skills/dev-mode/references/principles/encode-lessons-in-structure.md) turns advice you've repeated twice into a lint, check, or script. [`/fix-mistakes`](../../skills/fix-mistakes/SKILL.md) applies it to a whole repo, as shown in [Make it yours](./09-make-it-yours.md#fix-the-environment-with-fix-mistakes).
-
-Don't memorize the list. Skim it now, then come back when you catch the agent doing something a name here would have prevented. That's how the vocabulary sticks.
+Don't memorize the list. Skim the index in `dev-mode/SKILL.md`, then come back when you catch an agent doing something a name here would have prevented.
 
 Next: [Make it yours](./09-make-it-yours.md).

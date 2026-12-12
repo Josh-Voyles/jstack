@@ -13,3 +13,4 @@ Optimize for the intended, verifiable end state rather than preserving smooth in
 - Declare where temporary breakage is acceptable
 - Keep high-signal checks for actively touched areas while migrating
 - Require full static and runtime verification at plan completion
+- **Stateful infrastructure and live SAP exception:** intermediate breakage applies only to local branches and stateless refactors, never to deployed AWS/GovCloud accounts, CloudFormation stacks, IAM/SCP boundaries, or running SAP/HANA/Pacemaker clusters. Always preserve stateful data and maintain a rollback path across cutover phases.

@@ -1,184 +1,34 @@
 # Recipes and pitfalls
 
-Prompts worth copying, then the mistakes everyone makes once. Swap in your own paths and finish conditions. The recipes are deliberately informal. That's how they get typed in practice, and the skills read intent fine.
+High-leverage prompt patterns and the mistakes everyone makes once. For the full copy-paste catalog across all workflows, see [`skills/dev-help/references/recipes.md`](../../skills/dev-help/references/recipes.md). Always lead standalone skill prompts with `/skill` so every harness dispatches them cleanly.
 
-## Understand an unfamiliar subsystem
+## High-leverage prompt patterns
 
-```text
-use /recon first to understand how this initialization works. then use /why to figure out why it broke recently.
-```
-
-Mechanics first, history second. Each skill's report tells you which sources it searched, so you know what the answer is grounded in.
-
-## Restate a noisy report before touching code
-
-```text
-/dev-mode read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
-```
-
-A misreading shows up in the restatement, where it costs one message to correct. Keep your own theory to yourself until the agent has stated its own. `/say-it-back` asks for the restatement alone, with no playbook.
-
-## Sharpen a prompt before you send it
-
-```text
-/sharpen-prompt write the onboarding doc for the new billing service.
-```
-
-The agent names what an expert would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. It hands back your prompt rewritten to ask for that and doesn't do the task. Send the rewrite when it reads right.
-
-## Stress-test a plan with `/interrogate`
-
-```text
-/interrogate i want to migrate our auth sessions from cookies to short-lived tokens.
-```
-
-[`/interrogate`](../../skills/interrogate/SKILL.md) walks your plan as a design tree in numbered frontier rounds, checks the codebase for facts it can look up itself, and gives a recommended pick for each decision so you can reply in shorthand. It writes no files and ends with a recap of settled decisions in chat.
-
-## Prototype before you pick
-
-```text
-/dev-mode prototype a few options for the settings layout. put them behind a switcher and send me screenshots of each.
-```
-
-You pick from things that run, not from descriptions. The agent answers its own layout and timing questions along the way.
-
-## Turn a settled design into a plan
-
-```text
-/dev-mode turn this design into a plan. small verifiable PRs, each with its own proof.
-```
-
-Ask only after the design settles. The plan is the deliverable, and it names the playbook that will execute it.
-
-## Get a second opinion on a design
-
-```text
-ask /war-game for a second opinion on this thread and our approach
-```
-
-Your current design becomes one candidate among several, and the synthesis tells you whether the panel found something better or confirmed what you had. It costs little next to a design that is expensive to reverse.
-
-## Check independent slices in parallel
-
-```text
-/carpet-bomb check every package under packages/ against its check.sh. one worker per package. one report.
-```
-
-Each worker owns one package. The parent waits for every slice and returns one `PASS`, `ISSUES`, or `BLOCKED` report instead of raw worker dumps.
-
-## Review a branch skeptically
-
-```text
-/break-this the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's an actual bug or regression in behavior.
-```
-
-The qualifiers do real work. "don't change anything yet" keeps it read-only, and the nitpick rule pre-filters the noise so the verified findings are worth your time.
-
-## Fix a bug through a failing test
-
-```text
-/dev-mode repro the duplicate write first. if there's a cheap test path, /tdd it. then fix and rerun.
-```
-
-"if there's a cheap test path" matters. Forcing a test through brittle mocks proves less than running the real command, and the playbook is allowed to say so.
-
-## Repro and fix a report with proof
-
-```text
-/dev-mode repro this with /verify-<app>. if it repros on main, fix it and show me a video as proof.
-```
-
-"if it repros on main" lets the run stop early when the bug is already gone. The video lets you check the fix before you read the diff.
-
-## Vet a number before you post it
-
-```text
-/sniff-test vet this 40% speedup before it goes in the pr description
-```
-
-You get faster, slower, no measurable difference, or inconclusive, with the run count, the range, and what limits the number.
-
-## Stop correcting the same mistake
-
-```text
-/fix-mistakes agents keep adding new config flags without registering them in the schema
-```
-
-The fix lands in the repo as architecture, a type, a lint, or a test, so the next agent can't make the mistake.
-
-## Ask how without starting the work
-
-```text
-/dev-help which skill should i use to review this branch?
-```
-
-You get an answer, a prompt to send, and a link to the source. Nothing runs until you send that prompt.
-
-## Keep a run honest while you're away
-
-```text
-im going to bed, keep going autonomously until every fixture passes. do not stop. keep a decision log i can audit in the morning.
-```
-
-The full contract is on the [overnight page](./07-overnight.md). The short form works once the task and finish condition are already in the conversation.
-
-## Redirect a drifting run
-
-Steering prompts are one line:
-
-```text
-i said the goal is to repro. i did not ask for a fix yet.
-```
-
-```text
-apply prove it works. show me the real output, not the build log.
-```
-
-```text
-/unslop that, no emdashes
-```
-
-You rarely need more words. You need the right name, and [the principles page](./08-principles.md) is the vocabulary.
-
-## Get the reply in plain words
-
-```text
-/bro
-```
-
-That's the whole prompt. [`/bro`](../../skills/bro/SKILL.md) restates the last message like one human talking to another, no jargon, shorter. Use it when a reply is technically thorough and you still don't know what it said.
-
-## Cut reply fluff with `/grunt-speak`
-
-```text
-/grunt-speak
-```
-
-[`/grunt-speak`](../../skills/grunt-speak/SKILL.md) switches chat replies to ultra-terse telegraphic fragments (`lite` and `ultra` levels optional) so you burn fewer output tokens and scan answers faster. Code, paths, commands, and errors stay verbatim. Say `normal mode` to turn it off.
-
-## Catch up on a chat you left running
-
-```text
-/sitrep
-```
-
-[`/sitrep`](../../skills/sitrep/SKILL.md) tells you in plain words what changed since your last message, then lists each call waiting on you with its pick, evidence, and risk. It changes nothing while it reports.
+- **Understand before changing:** `/code-recon <subsystem>` then `/why <symbol or change>` (or `/school-me <subsystem>` for both in one diagrammed pass).
+- **Restate a noisy report:** `/dev-mode read this thread. restate the underlying issue in plain english. don't change any code yet.` (or, with no playbook, `restate my goal and underlying problem in plain English before changing code`).
+- **Stress-test a rough idea:** `/interrogate i want to migrate our auth sessions from cookies to short-lived tokens.`
+- **Get a second opinion on a design:** `/war-game give a second opinion on this thread and our approach.`
+- **Turn a settled design into a plan:** `/dev-mode turn this design into a plan. small verifiable CRs/PRs, each with its own verification boxes.` (the plan is the deliverable; execution starts only on your explicit go).
+- **AWS / GovCloud / SAP infra change:** `/dev-mode update <cdk-stack or ansible-role> for GovCloud. run offline synth/lint/tests, report blast radius and rollback plan, and pause before any live AWS, SSM, Ansible, or SAP command.`
+- **Review a branch skeptically:** `/break-this the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's an actual bug or regression.`
+- **Unattended overnight run:** `/dev-mode im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. don't ask before committing. stop if stuck after a few hours.` (see [Run work while you sleep](./07-overnight.md); **Always pause** gates still hold).
+- **Quick catch-up or voice switch:** `/sitrep` (status + waiting decisions), `/speak-human` (plain-English restate), `/terse-mode` (terse telegraphic replies; `normal mode` to exit), `/unslop that, tighten it`.
+- **One-line steers mid-run:** `i said the goal is to repro. i did not ask for a fix yet.` or `apply prove it works. show me the real output, not the build log.`
 
 ## The pitfalls
 
-- **Enumerating skills in the prompt.** "use /architect then /war-game then /break-this" reorders steps the playbook already sequences. State the goal and constraints. Name a skill only to override a default.
-- **A vague finish condition.** "make it better" gives an autonomous loop nothing to check. Give a command or artifact that can pass or fail.
+- **Enumerating skills in the prompt.** `"use /architect then /war-game then /break-this"` reorders steps the playbook already sequences. State the goal and constraints; name a skill only to override a default.
+- **A vague finish condition.** `"make it better"` or a duration gives an autonomous loop nothing to check. Give a pass/fail predicate.
 - **Leading with your theory of the cause.** The agent searches wherever you pointed. Ask it to restate the problem first, then share your hunch.
-- **Taking the first design.** One attempt locks in the first shape the model thought of. Ask for prototypes or `/architect` and pick from evidence.
-- **Polishing an abstract plan.** Adversarial review of a plan with no code behind it invents risks that will never happen. Settle the open questions with prototypes, then review what got built.
-- **Parallel agents in one worktree.** They overwrite each other, and nobody can tell which agent changed what. Say "own worktree per attempt".
-- **Looping before you trust the loop.** A loop that can't verify its own work only makes unchecked work faster. Get the verification skill working first.
-- **Trusting an unvetted number.** A warm cache or a skipped code path can fake a speedup. Run `/sniff-test` before the number goes anywhere.
-- **Correcting the same mistake by hand.** A correction in chat helps one run. `/fix-mistakes` fixes the repo so no later run repeats it.
-- **Using `/war-game` for coverage.** `/war-game` repeats one design or code brief, then picks a base and grafts the best parts. `/carpet-bomb` partitions slices or declared race arms and aggregates one report.
-- **Accepting every review comment.** Bots and humans both file real catches and noise in one list. `/break-this` keeps only the findings a rerun proves and lists what it dropped and why, and you can override either way.
-- **Reporting success off a green build.** A build proves it compiles. Ask for the real command, flow, stored value, or profile, and expect the evidence in the reply.
-- **Writing a `SKILL.md` freehand.** Route it through the [Authoring or modifying a skill playbook](../../skills/dev-mode/playbooks/authoring-a-skill.md) so validation and review happen.
+- **Taking the first design or polishing an abstract plan.** Settle open questions with prototypes or `/architect` before writing a plan or spending `/break-this` adversaries.
+- **Parallel agents in one worktree.** They overwrite each other. Give each worker its own git worktree.
+- **Looping before you trust the loop.** A loop that cannot verify its own work only makes unchecked work faster. Build `/make-verifier` first.
+- **Trusting an unvetted number or a green build.** Run `/sniff-test` on speedups/regressions, and require real-artifact output rather than `"it compiles"`.
+- **Treating AWS/SAP infra like stateless app code.** Never apply single-wave delete-and-recreate to stateful cloud/SAP resources (EBS/HANA volumes, KMS keys, S3 buckets, VPC/TGW routes, active IAM roles, Pacemaker clusters). Diff CDK locally against a saved template. Follow [Safety Gates](../../skills/dev-mode/references/safety-gates.md) for live reads and get named approval before live execution, including Ansible `--check` against real inventory with or without `--diff`.
+- **Assuming every harness handles `disable-model-invocation: true` the same way.** Claude Code hides slash skills and blocks its `Skill` tool, so lead with `/skill` or route through `/dev-mode`. In OpenCode V2, [select the skill from the picker or verify an explicit headless load](./01-setup.md#run-your-first-task). Antigravity and Codex ignore the flag, so use `--profile core` or `--exclude` to keep always-on catalogs lean.
+- **Correcting the same mistake by hand.** `/mistake-proof` encodes the rule into architecture, types, lints, or tests so no later run repeats it.
+- **Using `/war-game` for slice coverage.** `/war-game` runs N attempts on one brief and grafts winners; `/fan-out` fans out independent slices or races into one report.
+- **Accepting every review comment or writing `SKILL.md` freehand.** Judge review comments skeptically (`/break-this` / `Babysit PR`), and edit skills via the [Write skill playbook](../../skills/dev-mode/playbooks/write-skill.md).
 
 That's the guide. If you skipped ahead, go back to [setup](./01-setup.md) and run one real task. The habits stick from use, not from reading.
 

@@ -1,6 +1,6 @@
 # Route work through `/dev-mode`
 
-`/dev-mode` is the front door. You give it a goal, it matches one of twenty-two playbooks, copies that playbook's steps into the task checklist, and calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
+`/dev-mode` is the front door. You give it a goal, it matches one of twenty playbooks, copies that playbook's steps into the task checklist, and calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
 
 ## What happens to your prompt
 
@@ -10,12 +10,14 @@ flowchart TD
     B --> C[Read the Principles section]
     C --> D{Match the task}
     D -->|Read-only question| E[Investigation]
+    D -->|AWS CDK/CFN/Ansible/SSM/IAM/SAP infra| L["Infra change (precedence over Bug/Feature/Refactor)"]
     D -->|Defect| F[Bug fix]
     D -->|New behavior| G[Feature]
     D -->|Structure only| H[Refactoring]
-    D -->|Measured slowness| I[Perf issue]
-    D -->|Large work or no match| J[send-it]
+    D -->|Measured slowness| I[Perf fix]
+    D -->|Large work or no match| J[battle-plan]
     E --> K[Verify and report]
+    L --> K
     F --> K
     G --> K
     H --> K
@@ -23,7 +25,7 @@ flowchart TD
     J --> K
 ```
 
-The diagram shows the common routes. There are also playbooks for hillclimbing a metric, diagnosing runtime symptoms and captured traces, prototypes, visual parity, authoring and evaluating skills, autonomous runs, opening a PR, babysitting a PR or stack to merge-ready, shipping a verified stack, running a PR queue or a stack on autopilot, session pickup, pausing safely, multi-phase plans, and worktree cleanup. The [playbook directory](../../skills/dev-mode/playbooks/) has the full set.
+The diagram shows the common routes. **Infra change** takes precedence over Bug fix, Feature, and Refactoring whenever AWS CDK, CloudFormation, Ansible, SSM, IAM/networking, or SAP infrastructure is in scope (borrowing Bug fix's offline repro or Refactoring's characterization pin as needed). There are also playbooks for hillclimbing a metric, read-only forensics (live capture or captured trace), prototypes, writing and blind-evaluating skills, running a task to done, opening a CR or PR, babysitting a CR/PR or stack to merge-ready, shipping a verified stack, running a queue on PR autopilot (`stack` default or GitHub `full` mode), resuming work, pausing safely, multi-phase plans, and worktree/cache cleanup. The [playbook directory](../../skills/dev-mode/playbooks/) has the full set.
 
 ## Say the goal, not the ceremony
 
@@ -62,23 +64,19 @@ For a noisy report, such as a long thread or a vague bug, make the restatement t
 /dev-mode read this thread. restate the underlying issue in your own words, in plain english. don't change any code yet.
 ```
 
-A misreading shows up in the restatement, before any code exists. Correct it there, and it costs you one message instead of one wrong fix. For the restatement alone, with no playbook, run [`/say-it-back`](../../skills/say-it-back/SKILL.md). It restates what the agent thinks your goals are and what problem you're trying to solve.
+A misreading shows up in the restatement, before any code exists. Correct it there, and it costs you one message instead of one wrong fix. For the restatement alone, with no playbook, send a one-line playback prompt: `restate my goal and underlying problem in plain English before changing code`.
 
-When you're unsure whether a prompt is aimed right, run [`/sharpen-prompt`](../../skills/sharpen-prompt/SKILL.md) on it before you send it:
+When you're unsure whether a prompt is aimed right, run [`/sharpen-prompt`](../../skills/sharpen-prompt/SKILL.md) first (it rewrites your prompt deeper, not bigger, without running the task):
 
 ```text
 /sharpen-prompt write a migration guide for the v2 config format.
 ```
 
-The agent says what a top professional would do that you didn't ask for, the rawest material they would start from, the methods and tools they would use, and what other than you or the agent would show the result is right. Then it rewrites your prompt to ask for exactly that, deeper but not bigger. The rewrite asks the agent to prototype any choice an experiment can settle and to recommend an option from what it observed, and it leaves product and preference choices to you. It doesn't do the task. Read the rewrite, then send it, for example with `/dev-mode`.
-
-When you can't name what you're after, run [`/sound-smart`](../../skills/sound-smart/SKILL.md) on your own description and files first:
+When you can't name what you're after, run [`/sound-smart`](../../skills/sound-smart/SKILL.md) on your own description and files to learn expert terms from your domain and neighboring fields and rewrite your prompt with them:
 
 ```text
 /sound-smart the settings page saves some fields right away and others only on submit, and people lose edits.
 ```
-
-The agent gives 8 to 12 expert terms, ranked by how much each would change what you build. Each comes with the part of your description it names, a real project that uses it, with the link checked, and what it lets you ask an agent for. It also borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, and says where each analogy breaks. Then it rewrites your description with the new words. Send the rewrite, or run `/sharpen-prompt` on it.
 
 ## Follow up short
 
@@ -116,7 +114,7 @@ If you run several agents against one repository at once, they will fight over t
 /dev-mode new task. branch off <base> in a fresh worktree, then port the parser change there.
 ```
 
-Each task in its own branch and worktree means no agent stomps another's files. The [Opening a PR playbook](../../skills/dev-mode/playbooks/opening-a-pr.md) already works from a worktree for code changes, so mostly you only say this when a specific base or location matters.
+Each task in its own branch and worktree means no agent stomps another's files. The [Open PR playbook](../../skills/dev-mode/playbooks/open-pr.md) already works from a worktree for code changes, so mostly you only say this when a specific base or location matters.
 
 Worktrees accumulate. When disk gets tight, ask:
 
@@ -134,7 +132,7 @@ When you step away, say what done means and go:
 /dev-mode im stepping away. keep going until the migration check reports zero old callers. log your decisions.
 ```
 
-Work you'll review later routes through [`/send-it`](../../skills/send-it/SKILL.md), which designs the run's phases and keeps a [`/prove-it`](../../skills/prove-it/SKILL.md) decision log. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
+Work you'll review later routes through [`/battle-plan`](../../skills/battle-plan/SKILL.md), which designs the run's phases and keeps a [`/paper-trail`](../../skills/paper-trail/SKILL.md) decision log. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
 
 **Pitfall:** don't enumerate skills in your prompt ("use /architect, then /war-game, then /break-this..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
 

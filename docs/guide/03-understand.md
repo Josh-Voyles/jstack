@@ -2,7 +2,7 @@
 
 Editing code you don't understand is how subtle regressions ship, and that's as true for the agent as for you. Agents usually fail in one of two ways. They misread what you want, or they don't have the context to do the work right. [What goes in a prompt](./02-dev-mode.md#what-goes-in-a-prompt) handles the first. This page handles the second.
 
-Four skills give you ways in. `/recon` explains what the code does now. `/why` digs up the reasons it's shaped that way. `/school-me` blends both into one explanation. `/jog-my-memory` rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
+Four skills give you ways in. `/code-recon` explains what the code does now. `/why` digs up the reasons it's shaped that way. `/school-me` blends both into one explanation. `/jog-my-memory` rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
 
 ## Start with a read-only investigation
 
@@ -14,13 +14,13 @@ When the cause is unclear, ask for findings, not a fix:
 
 "don't change any code yet" routes this to the [Investigation playbook](../../skills/dev-mode/playbooks/investigation.md). It traces the code, adds `/why` for questions about motivation, and returns a cited explanation. For a choice between options, it returns a recommendation with a trade-offs table. Asking "what data you used" makes the agent separate its evidence from its guesses. When the findings point at a fix, start the fix as a new task.
 
-## Trace behavior with `/recon`
+## Trace behavior with `/code-recon`
 
 ```text
-/recon do we dedupe notifications? is there an n+1 when we look up subscribers?
+/code-recon do we dedupe notifications? is there an n+1 when we look up subscribers?
 ```
 
-Ask the question you actually have. [`/recon`](../../skills/recon/SKILL.md) reads the code and answers at the level of a senior engineer onboarding you onto the subsystem, with the runtime flow, the key types, and the non-obvious parts. It starts one read-only subagent that explores the code and writes the explanation.
+Ask the question you actually have. [`/code-recon`](../../skills/code-recon/SKILL.md) reads the code and answers at the level of a senior engineer onboarding you onto the subsystem, with the runtime flow, the key types, and the non-obvious parts. It starts one read-only subagent that explores the code and writes the explanation.
 
 ## Dig up history with `/why`
 
@@ -30,7 +30,7 @@ Ask the question you actually have. [`/recon`](../../skills/recon/SKILL.md) read
 
 [`/why`](../../skills/why/SKILL.md) answers from the record, not the code. It reads the commits and PR discussions that introduced the code and each later change, and looks at other sources when that trail is thin. The answer cites what the authors wrote, marks the agent's own inferences as inferences, and says what the record does not answer, because "nobody wrote down why" is itself an answer.
 
-The two compose naturally. `do why first then recon` is a good prompt when you suspect the history explains the mess.
+The two compose naturally: run `/why <symbol or behavior>` first, then `/code-recon <subsystem>` (or `/school-me <subsystem>` to run both together) when you suspect the history explains the mess.
 
 ## Actually understand it with `/school-me`
 
@@ -38,7 +38,7 @@ The two compose naturally. `do why first then recon` is a good prompt when you s
 /school-me how this PR changes retries. convince me it fixes the cause and not the symptom.
 ```
 
-[`/school-me`](../../skills/school-me/SKILL.md) is for when a summary isn't enough. It runs `/recon` and `/why`, for a small change maybe just one of them, and weaves the findings into a plain explanation that builds up diagram by diagram. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
+[`/school-me`](../../skills/school-me/SKILL.md) is for when a summary isn't enough. It runs `/code-recon` and `/why`, for a small change maybe just one of them, and weaves the findings into a plain explanation that builds up diagram by diagram. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
 
 It works on the agent's own choices too:
 
@@ -60,9 +60,9 @@ Teaching helps the agent as much as you. An agent that has to explain its work m
 /jog-my-memory my work on the virtualized list from yesterday, then read this bug report.
 ```
 
-If you want to resume one specific chat, that's the Session pickup playbook below, not `/jog-my-memory`.
+If you want to resume one specific chat, that's the Resume work playbook below, not `/jog-my-memory`.
 
-## Take over prior work with Session pickup
+## Take over prior work with Resume work
 
 When another agent (or you, last week) left a branch mid-flight:
 
@@ -70,8 +70,8 @@ When another agent (or you, last week) left a branch mid-flight:
 /dev-mode take over this branch. read the decision log, figure out what's done, and continue from there. don't redo finished work.
 ```
 
-The [Session pickup playbook](../../skills/dev-mode/playbooks/session-pickup.md) treats the prior trail as authoritative. It reconstructs the branch state and decisions, names the resume point, and verifies inherited claims against the original goal instead of re-deriving everything from scratch.
+The [Resume work playbook](../../skills/dev-mode/playbooks/resume-work.md) treats the prior trail as authoritative. It reconstructs the branch state and decisions, names the resume point, and verifies inherited claims against the original goal instead of re-deriving everything from scratch.
 
-**Pitfall:** don't skip this page's skills because "the agent will read the code anyway." An agent that starts editing without a traced model tends to fix the symptom at the first plausible spot. `/recon` first is cheaper than the second bug.
+**Pitfall:** don't skip this page's skills because "the agent will read the code anyway." An agent that starts editing without a traced model tends to fix the symptom at the first plausible spot. `/code-recon` first is cheaper than the second bug.
 
 Next: [Design the change](./04-design.md).
