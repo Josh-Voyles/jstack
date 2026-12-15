@@ -16,7 +16,7 @@ Model the plan as a design tree where each decision unlocks or drops downstream 
 
 Work the tree in rounds. In each round, ask every open decision whose prerequisites are already settled. That set is the frontier. Hold any question whose answer depends on an unsettled upstream decision for a later round.
 
-Probe every branch that could lead to a wrong build: scope boundaries, user flows, data shapes, edge cases, failure modes, permissions, migrations, and rollout constraints. For stateful changes, ask what must survive a failed migration and how to roll back.
+Probe every branch that could lead to a wrong build: scope boundaries, user flows, data shapes, trust-boundary failures, permissions, accounts and credentials, migrations, and rollout constraints. Separate MVP-blocking decisions from deferrable features and speculative edge cases per [Minimal Viable Product](../dev-mode/references/principles/minimal-viable-product.md). Default your recommendation to deferring non-essential capabilities and choosing the narrowest accounts, credentials, and permissions per [Least Privilege](../dev-mode/references/principles/least-privilege.md). For stateful changes, ask what must survive a failed migration and how to roll back.
 
 ## Separate facts from decisions
 
@@ -49,8 +49,8 @@ If the user defers a choice with "you decide" or similar, adopt your recommendat
 
 Stop interviewing when the frontier is empty and no material ambiguities remain. End with a short recap in chat:
 
-- Goal, what is in scope, and what is out of scope.
-- Settled decisions grouped by topic, with key constraints and trade-offs.
+- Goal, what is in scope for the MVP, and what is explicitly deferred.
+- Settled decisions grouped by topic, with key constraints, minimum required access or credentials when applicable, and trade-offs.
 - Assumptions accepted by default and any items the user chose to defer.
 
 Write no files and do not start implementing unless the user asks.

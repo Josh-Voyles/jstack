@@ -34,7 +34,7 @@ An infrastructure prompt names the intended change, local checks, and where to s
 /dev-mode add a notes route to the homelab proxy role. render with the fixture inventory, compare it to the saved config, and run ansible-lint. show what else could change and how to roll back. stay offline.
 ```
 
-Each of these routes to its playbook ([Bug fix](../../skills/dev-mode/playbooks/bug-fix.md), [Feature](../../skills/dev-mode/playbooks/feature.md), [Refactoring](../../skills/dev-mode/playbooks/refactoring.md), [Perf fix](../../skills/dev-mode/playbooks/perf-fix.md), [Infra change](../../skills/dev-mode/playbooks/infra-change.md)), and the playbook supplies the steps you didn't type: reproduce before fixing, name the data shape before implementing, pin behavior before restructuring, profile before optimizing, or verify offline with blast-radius and rollback analysis before pausing for live approval.
+Each of these routes to its playbook ([Bug fix](../../skills/dev-mode/playbooks/bug-fix.md), [Feature](../../skills/dev-mode/playbooks/feature.md), [Refactoring](../../skills/dev-mode/playbooks/refactoring.md), [Perf fix](../../skills/dev-mode/playbooks/perf-fix.md), [Infra change](../../skills/dev-mode/playbooks/infra-change.md)), and the playbook supplies the steps you didn't type: reproduce before fixing, cut scope to the MVP slice and name the data shape before implementing, pin behavior before restructuring, profile before optimizing, or verify least-privilege access offline with blast-radius and rollback analysis before pausing for live approval.
 
 For sustained improvement of one number, there's the [Hillclimb playbook](../../skills/dev-mode/playbooks/hillclimb.md). Give it the metric, a target, and a floor on attempts, and it loops one hypothesis at a time with a frozen measurement harness. It keeps wins and reverts everything else.
 
@@ -67,7 +67,7 @@ Four core skills include `paths:` patterns for Claude Code. `/dev-mode` routes t
 
 ## Clean before you commit
 
-The [Open PR playbook](../../skills/dev-mode/playbooks/open-pr.md) strips AI slop from the diff before each commit (narrating comments, unsupported guards, dead compatibility paths, and unrelated edits), and `dev-mode` applies [`/unslop`](../../skills/unslop/SKILL.md) to the PR description and commit bodies.
+The [Open PR playbook](../../skills/dev-mode/playbooks/open-pr.md) strips AI slop and non-MVP bloat from the diff before each commit (narrating comments, speculative options or abstractions, unsupported guards, broader-than-needed permissions, dead compatibility paths, and unrelated edits), and `dev-mode` applies [`/unslop`](../../skills/unslop/SKILL.md) to the PR description and commit bodies.
 
 For prose, `/unslop` takes a target and any extra rules you have:
 

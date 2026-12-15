@@ -14,12 +14,12 @@ The Principles section below grounds every trigger. Apply routine principles fro
 
 The remaining triggers live only here:
 
-- First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
+- First message → restate the user's goal, the minimal viable slice that meets it, any deferred scope, and the minimum access needed when permissions or boundaries change, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
 - Starting any authorized subagent (except blinded `Blind eval` candidates, which receive only their sanitized organic prompt per `playbooks/blind-eval.md`) → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Leaf code-writing, read-only, and verifier delegates read `worker.md`, the Safety Gates it links, and the 1–2 relevant stack-skill or principle paths from the brief. Playbook or PR-owner delegates (`PR autopilot`, `Feature` multi-slice owners) also read `<path>/SKILL.md` in full. Include the goal, the assigned caller scope, and the concrete bar.
 - A fork you could settle by running something within scope → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **fan-out**. Bakeoff → **war-game**. Contested design → **break-this**.
 - Long prose, docs, PR bodies, and reports → **unslop** (let `Writing the reply` below govern routine short chat turns). Docs, RFCs, and READMEs → **clean-docs**.
-- Before commit → strip AI slop from the diff (narrating comments, defensive guards for impossible states, dead compatibility shims, unrelated edits). Before review → apply the **kill-comments** rubric. Skip its reviewer when no comments or suppressions changed. In report-only reviews or without delegation, inspect the scoped diff yourself and report findings. Apply changes only when authorized.
+- Before commit → strip AI slop and non-MVP bloat from the diff (narrating comments, speculative options or abstractions, defensive guards for impossible states, broader-than-needed permissions, dead compatibility shims, unrelated edits). Before review → apply the **kill-comments** rubric. Skip its reviewer when no comments or suppressions changed. In report-only reviews or without delegation, inspect the scoped diff yourself and report findings. Apply changes only when authorized.
 - Infrastructure, provisioning, inventory, or network policy changes → **Infra change**. Use the project's own build and verification commands.
 - Editing TypeScript, Ansible, Python, or Bash when the harness does not auto-load `paths:` skills → read the matching `strict-ts`, `ansible-ops`, `strict-python`, or `strict-bash` skill.
 - Before claiming success → check the artifact per [Prove It Works](references/principles/prove-it-works.md). Use the project's verifier (`verify-*`) or existing checks when safe. Distinguish local proof, emulation, and unverified behavior.
@@ -34,6 +34,7 @@ Apply routine principles from the summaries below; open `references/principles/<
 
 **Core**
 
+- **Minimal Viable Product.** Cut scope before designing. Ship the smallest end-to-end slice that meets the goal, defer speculative features, edge cases, and abstractions, and keep security posture minimal.
 - **Laziness Protocol.** Before adding code, dependencies, or tests, check whether deletion or reuse solves the problem. Make the smallest complete change.
 - **Experience First.** Choose the result that makes the user's actual task easier. Include callers, operators, and maintainers.
 - **Foundational Thinking.** Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
@@ -48,6 +49,7 @@ Apply routine principles from the summaries below; open `references/principles/<
 
 - **Model the Domain.** Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure (state machine, typed model, table or registry, reducer, boundary, the right collection) instead of scattered conditionals.
 - **Type System Discipline.** Designing types, signatures, validation, error handling, or framework adapters. Make illegal states unrepresentable, brand primitives, parse and guard external data at system boundaries, trust internal types, and keep business logic pure.
+- **Least Privilege.** Designing permissions, identities, credentials, network rules, CI workflows, or infrastructure. Default to deny-all, exact target resources, minimum accounts and environments, short-lived scoped credentials, and closed-by-default boundaries.
 - **Make Operations Idempotent.** Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
 - **Migrate Callers Then Delete Legacy APIs.** Move known internal callers together. Migrate in phases for persistent state or external consumers.
 - **Separate Before Serializing Shared State.** Concurrent actors might write the same file, branch, key, or object. Eliminate the sharing first.
@@ -75,7 +77,7 @@ Read [Safety Gates](references/safety-gates.md) before routing. Set the caller s
 
 Read-only requests return findings in chat and create no files, Git changes, or remote writes. Read-only network access still needs to be in scope. Local-only work permits the requested local changes and excludes network access. "Don't stop", "going to bed", and other unattended instructions set the cadence within the same scope. They do not grant new access or writes. Follow Safety Gates for approvals, data hygiene, and skill precedence.
 
-**No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
+**No is an acceptable answer.** Asked whether to do something, invited to add speculative scope or broad permissions, or shown an approach, reply with your real judgment. Propose the smaller MVP slice or narrower access, decline, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 
 ## Subagents
 

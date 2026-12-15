@@ -2,7 +2,7 @@
 
 Portable Agent Skills for rigorous software engineering across **Claude Code**, **Antigravity**, **OpenCode**, and **Codex**.
 
-jstack helps you trace a bug, review a change, or build a feature with the smallest diff that solves the problem. It checks the result against your project's artifacts and tells you what it couldn't verify.
+jstack helps you trace a bug, review a change, or build a minimal viable feature with the smallest diff and narrowest permissions that solve the problem. It checks the result against your project's artifacts and tells you what it couldn't verify.
 
 ## Install
 
@@ -141,13 +141,14 @@ When invoked, [`/dev-mode`](./skills/dev-mode/SKILL.md):
 
 ## Principles
 
-[`/dev-mode`](./skills/dev-mode/SKILL.md#principles) indexes 22 principles. You can [steer a run](./docs/guide/08-principles.md) by naming one, for example: `apply Laziness Protocol. reuse the existing parser.`
+[`/dev-mode`](./skills/dev-mode/SKILL.md#principles) indexes 24 principles. You can [steer a run](./docs/guide/08-principles.md) by naming one, for example: `apply Minimal Viable Product. build only the CSV path and keep access read-only on one account.`
 
 <details>
-<summary>All 22 principles</summary>
+<summary>All 24 principles</summary>
 
 | Principle | Group | Rule |
 |---|---|---|
+| [minimal-viable-product](./skills/dev-mode/references/principles/minimal-viable-product.md) | core | Cut scope to the smallest end-to-end slice, defer speculative work, and keep security posture minimal. |
 | [laziness-protocol](./skills/dev-mode/references/principles/laziness-protocol.md) | core | Bias toward deletion and the smallest change that solves the problem. |
 | [experience-first](./skills/dev-mode/references/principles/experience-first.md) | core | Make the user's task easier, including recovery when something fails. |
 | [foundational-thinking](./skills/dev-mode/references/principles/foundational-thinking.md) | core | Choose core types, data structures, and sequencing before writing logic. |
@@ -159,6 +160,7 @@ When invoked, [`/dev-mode`](./skills/dev-mode/SKILL.md):
 | [build-the-lever](./skills/dev-mode/references/principles/build-the-lever.md) | core | Build the smallest script, codemod, or check for repetitive sweeps or rerunnable verification instead of doing it by hand. |
 | [model-the-domain](./skills/dev-mode/references/principles/model-the-domain.md) | architecture | Encode the domain in a structure instead of scattered conditionals. |
 | [type-system-discipline](./skills/dev-mode/references/principles/type-system-discipline.md) | architecture | Make illegal states unrepresentable, brand semantic primitives, guard and parse external data at system boundaries, exhaust variants, and keep internal business logic pure. |
+| [least-privilege](./skills/dev-mode/references/principles/least-privilege.md) | architecture | Default to deny-all permissions, exact resources, minimum accounts and credentials, and closed-by-default boundaries. |
 | [make-operations-idempotent](./skills/dev-mode/references/principles/make-operations-idempotent.md) | architecture | Converge to the same end state regardless of partial prior runs. |
 | [migrate-callers-then-delete-legacy-apis](./skills/dev-mode/references/principles/migrate-callers-then-delete-legacy-apis.md) | architecture | Migrate internal callers together. Use phases for persistent data or external consumers. |
 | [separate-before-serializing-shared-state](./skills/dev-mode/references/principles/separate-before-serializing-shared-state.md) | architecture | Eliminate shared mutable state first; serialize only when one shared writer is a real invariant. |

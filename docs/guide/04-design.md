@@ -10,7 +10,7 @@ The two most common design mistakes are taking the agent's first design and poli
 /interrogate i want to add team billing with per-seat limits and annual discounts.
 ```
 
-[`/interrogate`](../../skills/interrogate/SKILL.md) maps your plan as a design tree and interviews you in rounds until every open branch is settled. Each round asks every decision whose prerequisites are already locked in, and holds dependent questions for a later round. Every question is numbered with options and a recommended answer so you can reply fast, such as `1 yes, 2 b, 3 no, keep monthly only`. When a question can be answered from the codebase, the agent looks up the facts instead of asking you. It writes no files and ends with a short recap of settled decisions in chat.
+[`/interrogate`](../../skills/interrogate/SKILL.md) maps your plan as a design tree and interviews you in rounds until every open branch is settled. Each round asks every decision whose prerequisites are already locked in, and holds dependent questions for a later round. It separates MVP-blocking choices from deferrable features and defaults recommendations to the smallest working slice and narrowest access. Every question is numbered with options and a recommended answer so you can reply fast, such as `1 yes, 2 b, 3 no, keep monthly only`. When a question can be answered from the codebase, the agent looks up the facts instead of asking you. It writes no files and ends with a short recap of settled decisions and deferred items in chat.
 
 ## Settle the shape with `/architect`
 
@@ -18,7 +18,7 @@ The two most common design mistakes are taking the agent's first design and poli
 /architect design the import pipeline before writing any code. i care most about how callers use it.
 ```
 
-[`/architect`](../../skills/architect/SKILL.md) traces every system the change touches first. Then it sketches two different shapes, each with types, signatures, and module boundaries, and picks the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. For a large or contested design, it runs `/war-game` instead of sketching alone. If you want to see the design before any code, say so in the prompt.
+[`/architect`](../../skills/architect/SKILL.md) traces every system the change touches first. Then it trims the design to what today's slice requires and sketches two different shapes, each with types, signatures, and module boundaries. It picks the one where each piece of state has one owner, each task has one way to do it, callers need to know least, and permissions and trust boundaries stay minimal. For a large or contested design, it runs `/war-game` instead of sketching alone. If you want to see the design before any code, say so in the prompt.
 
 The design isn't sacred once code starts. If the same workaround keeps coming back, `/architect` redesigns instead of patching around it.
 

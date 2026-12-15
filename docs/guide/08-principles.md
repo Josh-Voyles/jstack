@@ -1,8 +1,14 @@
 # Steer with principle names
 
-You can steer a task mid-run by naming one of the 22 principles in [`/dev-mode`](../../skills/dev-mode/SKILL.md#principles). Each name links to a short reference. The agent should mention a principle in its reply only when it changed a decision.
+You can steer a task mid-run by naming one of the 24 principles in [`/dev-mode`](../../skills/dev-mode/SKILL.md#principles). Each name links to a short reference. The agent should mention a principle in its reply only when it changed a decision.
 
 ## Steering in practice
+
+Say the agent is about to add a plugin layer and wildcard permissions for a single-format command:
+
+```text
+apply minimal viable product and least privilege. build only the csv export and scope the token read-only to one path.
+```
 
 Say the agent is about to bolt a new adapter onto three existing ones:
 
@@ -24,6 +30,7 @@ separate before serializing shared state. give each attempt its own worktree, no
 
 ## Core
 
+- [Minimal Viable Product](../../skills/dev-mode/references/principles/minimal-viable-product.md): cut scope to the smallest working slice, defer speculative capabilities and abstractions, and keep security posture minimal.
 - [Laziness Protocol](../../skills/dev-mode/references/principles/laziness-protocol.md): reuse what works and make the smallest complete change, including affected callers.
 - [Experience First](../../skills/dev-mode/references/principles/experience-first.md): walk through the user's task, including recovery from a mistake, before choosing a design.
 - [Foundational Thinking](../../skills/dev-mode/references/principles/foundational-thinking.md): choose the data structures and decide who owns them before writing the logic.
@@ -38,6 +45,7 @@ separate before serializing shared state. give each attempt its own worktree, no
 
 - [Model the Domain](../../skills/dev-mode/references/principles/model-the-domain.md): represent recurring rules in one model so callers agree on which states are valid.
 - [Type System Discipline](../../skills/dev-mode/references/principles/type-system-discipline.md): validate external inputs at the boundary and use types the rest of the program can trust.
+- [Least Privilege](../../skills/dev-mode/references/principles/least-privilege.md): grant only the exact permissions, accounts, credentials, and network reachability the required behavior needs.
 - [Make Operations Idempotent](../../skills/dev-mode/references/principles/make-operations-idempotent.md): a retry after a partial failure should reach the same result as a clean run.
 - [Migrate Callers Then Delete Legacy APIs](../../skills/dev-mode/references/principles/migrate-callers-then-delete-legacy-apis.md): move internal callers together. Use a phased cutover for external consumers or persistent data.
 - [Separate Before Serializing Shared State](../../skills/dev-mode/references/principles/separate-before-serializing-shared-state.md): try giving writers separate files, keys, or worktrees before adding a lock.

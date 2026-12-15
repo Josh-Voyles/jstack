@@ -38,6 +38,6 @@ Playbooks live inside `/dev-mode`. Use intent rather than a separate slash comma
 
 ## Fix a run & customize
 
-Steer a drifting run with a [principle name](../dev-mode/SKILL.md#principles). Try `"apply Laziness Protocol; reuse the parser we already have"` or `"apply Prove It Works; show me the actual output and any gaps."` For conflicting writers, use separate worktrees.
+Steer a drifting run with a [principle name](../dev-mode/SKILL.md#principles). Try `"apply Minimal Viable Product; build only the CSV path now and defer extra formats"`, `"apply Least Privilege; scope the token read-only to one account"`, or `"apply Prove It Works; show me the actual output and any gaps."` For conflicting writers, use separate worktrees.
 
 Edit the source skills and playbooks, or use `"write a skill for <workflow>"`. Run **Blind eval** when you need to compare behavior. Offer one adapted [recipe](references/recipes.md) and the relevant source file.

@@ -11,7 +11,7 @@ Here's what you'll learn:
 5. [Build and clean the change](./05-build-and-clean.md). The build playbooks, `/tdd`, `/unslop`, and `/kill-comments`.
 6. [Verify and ship](./06-verify-and-ship.md). Check behavior locally, report gaps, and prepare a focused PR.
 7. [Run work while you sleep](./07-overnight.md). Set limits for one task or a PR queue and review the decision log.
-8. [Steer with principle names](./08-principles.md). Use any of 22 principles to redirect work mid-task.
+8. [Steer with principle names](./08-principles.md). Use any of 24 principles to redirect work mid-task.
 9. [Make it yours](./09-make-it-yours.md). `/postmortem`, `/mistake-proof` for repeated mistakes, `/prune-rules`, and how to test a skill change.
 10. [Recipes and pitfalls](./10-recipes-and-pitfalls.md). Prompts to copy and mistakes to skip.
 

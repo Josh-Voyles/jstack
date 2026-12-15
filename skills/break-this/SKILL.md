@@ -26,7 +26,7 @@ Use this brief with the scope and intent:
 >
 > Reuse a regression test, fixture, schema check, generated plan diff, or isolated emulator. For a design, compare its proposed contract with actual consumers. Keep any repro in your assigned scratch path.
 >
-> For a reproduced failure, give the command, expected result, and observed result. For a blocked run, cite the exact source or artifact, input, reachable failure path, impact, missing prerequisite, and smallest confirming check. Omit speculation and style nits. No findings is a valid result.
+> For a reproduced failure, give the command, expected result, and observed result. For a blocked run, cite the exact source or artifact, input, reachable failure path, impact, missing prerequisite, and smallest confirming check. Treat unjustified wildcard grants, excess write or admin permissions, unnecessary accounts or credentials, and unintended public or cross-boundary exposure as concrete source-backed security findings per `<abs-skills-dir>/dev-mode/references/principles/least-privilege.md`. Omit speculation and style nits. No findings is a valid result.
 
 If an adversary produces no output, proceed with N-1 and note the dropout.
 
