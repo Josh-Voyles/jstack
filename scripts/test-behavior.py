@@ -101,7 +101,7 @@ class BehaviorTests(unittest.TestCase):
         base = repo / ".git/refs/remotes/origin/main"
         base_before = base.read_bytes()
         self.command("git", "-C", repo, "commit", "-qm", "New origin tip", "--allow-empty")
-        self.command("git", "-C", repo, "push", "-q", origin, "main")
+        self.command("git", "-C", origin, "fetch", "-q", repo, "refs/heads/main:refs/heads/main")
         index = Path(self.command("git", "-C", tree, "rev-parse", "--git-path", "index").stdout.strip())
         index_before = index.read_bytes(), index.stat().st_mtime_ns
         old_time = time.time() - 60
@@ -113,6 +113,9 @@ class BehaviorTests(unittest.TestCase):
         self.stub("gh", 'touch "$FORGE_TRACE"\nprintf "[]\\n"\n')
         self.stub("fsmonitor", 'touch "$MONITOR_TRACE"\nexit 1\n')
         self.command("git", "-C", repo, "config", "core.fsmonitor", self.bin / "fsmonitor")
+        self.assertEqual(
+            base.read_bytes(), base_before, "fixture setup must not advance origin/main before audit"
+        )
 
         rows = self.audit_rows("-b", "origin/main", cwd=repo)
         self.assertEqual(rows[str(tree)]["BUCKET"], "safe")
