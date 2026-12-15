@@ -42,8 +42,9 @@ has_identity() {
 }
 
 check_transaction() {
+  local scope="${1:-all}"
   if ! has_identity "$active_lock" "$active_lock_id" ||
-     { [[ -n "$active_txn" ]] && ! has_identity "$active_txn" "$active_txn_id"; }; then
+     { [[ "$scope" != lock-only && -n "$active_txn" ]] && ! has_identity "$active_txn" "$active_txn_id"; }; then
     printf 'error: installer lock or transaction directory changed; recovery incomplete: %s\n' "$active_lock" >&2
     return 1
   fi
@@ -67,12 +68,14 @@ release_target() {
     check_transaction || exit 1
     if [[ -n "$active_txn" ]]; then
       rm -rf -- "$active_txn" || exit
-      active_txn=""
-      check_transaction || exit 1
+      check_transaction lock-only || exit 1
     fi
     rmdir -- "$active_lock"
   ) || status=$?
   active_lock=""
+  active_lock_id=""
+  active_txn=""
+  active_txn_id=""
   lock_changing=false
   if [[ "$signal_status" -ne 0 ]]; then
     exit "$signal_status"
