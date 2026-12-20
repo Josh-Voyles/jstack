@@ -18,7 +18,7 @@ The remaining triggers live only here:
 - Starting any authorized subagent (except blinded `Blind eval` candidates, which receive only their sanitized organic prompt per `playbooks/blind-eval.md`) → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Leaf code-writing, read-only, and verifier delegates read `worker.md`, the Safety Gates it links, and the 1–2 relevant stack-skill or principle paths from the brief. Playbook or PR-owner delegates (`PR autopilot`, `Feature` multi-slice owners) also read `<path>/SKILL.md` in full. Include the goal, the assigned caller scope, and the concrete bar.
 - A fork you could settle by running something within scope → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **fan-out**. Bakeoff → **war-game**. Contested design → **break-this**.
-- Long prose, docs, PR bodies, and reports → **unslop** (let `Writing the reply` below govern routine short chat turns). Docs, RFCs, and READMEs → **clean-docs**.
+- Long prose, docs, PR bodies, and reports → **unslop** (let `Writing the reply` below govern routine short chat turns). Docs, RFCs, and READMEs → **clean-docs**. `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/rules/`, `.agents/rules/` → **write-agent-file** (read directly).
 - Before commit → strip AI slop and non-MVP bloat from the diff (narrating comments, speculative options or abstractions, defensive guards for impossible states, broader-than-needed permissions, dead compatibility shims, unrelated edits). Before review → apply the **kill-comments** rubric. Skip its reviewer when no comments or suppressions changed. In report-only reviews or without delegation, inspect the scoped diff yourself and report findings. Apply changes only when authorized.
 - Infrastructure, provisioning, inventory, or network policy changes → **Infra change**. Use the project's own build and verification commands.
 - Editing TypeScript, Ansible, Python, or Bash when the harness does not auto-load `paths:` skills → read the matching `strict-ts`, `ansible-ops`, `strict-python`, or `strict-bash` skill.
@@ -97,7 +97,7 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md` (title in kebab case). Track the steps inline or use a checklist tool within scope. For a multi-part or cross-cutting program that no playbook fits, route to **battle-plan** (`../battle-plan/SKILL.md`).
+Match the task to a playbook and open its steps at `playbooks/<title>.md` (title in kebab case), except standalone **write-agent-file** tasks. Track the steps inline or use a checklist tool within scope. For a multi-part or cross-cutting program that no playbook fits, route to **battle-plan** (`../battle-plan/SKILL.md`).
 
 - **Investigation.** Read-only question on how or why X works.
 - **Bug fix.** Reproduce a defect, root-cause, fix with evidence.

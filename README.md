@@ -12,7 +12,7 @@ Run `./install.sh` from the repository root to copy skills in [`skills/`](./skil
 ./install.sh
 ```
 
-By default this creates any missing target directories and installs 33 core skills into two global targets:
+By default this creates any missing target directories and installs 34 core skills into two global targets:
 - `~/.agents/skills/` (shared Agent Skills path discovered by **Codex**, **OpenCode**, and **Antigravity**)
 - `~/.claude/skills/` (**Claude Code**, respects `$CLAUDE_CONFIG_DIR`)
 
@@ -99,7 +99,7 @@ When invoked, [`/dev-mode`](./skills/dev-mode/SKILL.md):
 `/dev-mode` invokes most of these automatically when a playbook step triggers them. Call any skill directly when you want it on its own:
 
 <details>
-<summary>All 33 core skills</summary>
+<summary>All 34 core skills</summary>
 
 | Skill | Use it when |
 |---|---|
@@ -119,6 +119,7 @@ When invoked, [`/dev-mode`](./skills/dev-mode/SKILL.md):
 | [`/break-this`](./skills/break-this/SKILL.md) | Challenge a diff or design and distinguish reproduced failures from source-backed findings. |
 | [`/postmortem`](./skills/postmortem/SKILL.md) | Mine a finished session for durable learnings and turn them into skill edits. |
 | [`/mistake-proof`](./skills/mistake-proof/SKILL.md) | Eliminate recurring agent mistakes in a repo at the highest level that works (architecture, types, lints, tests, docs last). |
+| [`/write-agent-file`](./skills/write-agent-file/SKILL.md) | Author or update concise, source-verified agent instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, scoped rules). |
 | [`/prune-rules`](./skills/prune-rules/SKILL.md) | Audit agent-facing markdown, replace enforceable rules with code/lints/tests, and prune the rest by blinded ablation. |
 | [`/school-me`](./skills/school-me/SKILL.md) | Plain, diagram-backed explanation of a change or subsystem combining `/code-recon` and `/why`. |
 | [`/tdd`](./skills/tdd/SKILL.md) | Fix a bug test-first when a cheap local test path exists. |

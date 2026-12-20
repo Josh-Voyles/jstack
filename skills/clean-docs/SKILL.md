@@ -44,4 +44,5 @@ One document, one mode. Don't mix modes. Split and link instead.
 ## Scope & repo specifics
 
 - Product UI strings follow product copy guidelines, not this skill.
+- Agent instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude/rules/`, and `.agents/rules/`) follow [`../write-agent-file/SKILL.md`](../write-agent-file/SKILL.md) (read directly), not this skill.
 - Match the repository's formatter and language indentation rules (never use tabs in YAML). Write real paths, make counts/tree claims accurate at the landing commit, and include the command that regenerates them.
