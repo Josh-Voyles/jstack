@@ -10,7 +10,7 @@ From the repository root, run:
 ./install.sh
 ```
 
-By default, `install.sh` creates any missing target directories and copies 33 core skills into two global targets:
+By default, `install.sh` creates any missing target directories and copies 34 core skills into two global targets:
 - `~/.agents/skills/` (shared Agent Skills path discovered by **Codex**, **OpenCode**, and **Antigravity**).
 - `~/.claude/skills/` (**Claude Code**, respects `$CLAUDE_CONFIG_DIR`).
 

@@ -24,7 +24,7 @@ Read the relevant sibling `../<name>/SKILL.md` before recommending it. Link to t
 - **Design and review:** `/architect` settles types and boundaries. `/war-game` compares competing attempts. `/fan-out` splits independent work. `/break-this` challenges a change. `/blast-radius` traces downstream effects.
 - **Build and verify:** `/strict-ts`, `/strict-python`, `/strict-bash`, and `/ansible-ops` cover their respective files. `/tdd` adds a focused regression check. `/sniff-test` vets performance claims. `/make-verifier` creates missing project checks. `/audit-verifier` reviews existing ones.
 - **Writing:** `/kill-comments` checks comments and suppressions. `/unslop` edits prose. `/clean-docs` structures technical docs. `/speak-human` restates one reply. `/terse-mode` shortens ongoing chat.
-- **Long runs and maintenance:** `/battle-plan` designs a multi-part workflow. `/paper-trail` records decisions. `/postmortem` extracts lessons. `/mistake-proof` prevents recurring errors. `/prune-rules` removes redundant instructions.
+- **Long runs and maintenance:** `/battle-plan` designs a multi-part workflow. `/paper-trail` records decisions. `/postmortem` extracts lessons. `/mistake-proof` prevents recurring errors. `/write-agent-file` authors concise agent instructions. `/prune-rules` removes redundant instructions.
 
 ## Playbooks & principles
 
