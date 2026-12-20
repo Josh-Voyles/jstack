@@ -22,7 +22,7 @@ The remaining triggers live only here:
 - Before commit → strip AI slop and non-MVP bloat from the diff (narrating comments, speculative options or abstractions, defensive guards for impossible states, broader-than-needed permissions, dead compatibility shims, unrelated edits). Before review → apply the **kill-comments** rubric. Skip its reviewer when no comments or suppressions changed. In report-only reviews or without delegation, inspect the scoped diff yourself and report findings. Apply changes only when authorized.
 - Infrastructure, provisioning, inventory, or network policy changes → **Infra change**. Use the project's own build and verification commands.
 - Editing TypeScript, Ansible, Python, or Bash when the harness does not auto-load `paths:` skills → read the matching `strict-ts`, `ansible-ops`, `strict-python`, or `strict-bash` skill.
-- Before claiming success → check the artifact per [Prove It Works](references/principles/prove-it-works.md). Use the project's verifier (`verify-*`) or existing checks when safe. Distinguish local proof, emulation, and unverified behavior.
+- Before claiming success → check the artifact per [Prove It Works](references/principles/prove-it-works.md). Use the project's verifier (`verify-*`) or existing checks when safe. Lints, path checks, and existing tests do not verify claims in docs, rules, or specs. Distinguish local proof, emulation, and unverified behavior.
 - A number you measured → **sniff-test**.
 - PR status, including `check on PR <number>` → **Babysit PR** in `check` mode. Use explicit `threads-only` or `drive` when requested. "Babysit this PR" or "get it green" selects `drive` unless the caller asks for a narrower pass. Landing a verified stack → **Ship stack**.
 - Review comments (human or automated) → judge each on its merits.
@@ -56,7 +56,7 @@ Apply routine principles from the summaries below; open `references/principles/<
 
 **Verification**
 
-- **Prove It Works.** Verify the claim against the strongest available evidence. Mark blocked checks and limit conclusions to what you observed.
+- **Prove It Works.** Verify the claim against the strongest available evidence. Summaries and lints do not prove factual claims. Mark blocked checks and limit conclusions to what you observed.
 - **Fix Root Causes.** Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
 - **Sequence Work into Verifiable Units** (`references/principles/sequence-verifiable-units.md`). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
 - **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
@@ -87,7 +87,7 @@ Read-only requests return findings in chat and create no files, Git changes, or 
 
 **Model tiers.** Use the active harness's default model for code, judgment, and prose. For routine mechanical work (log scanning, transcript mining, lint/check sweeps), use a lighter tier when available (`model: "haiku"` or `"sonnet"` in Claude Code `Agent`), especially on personal machines with tighter rate limits. Keep full parallel fan-outs by default unless the user narrows them. For diverse review and design panels (**war-game**, **break-this**, **blind-eval**, **paper-trail**), use another model family or vendor when supported; otherwise run fresh independent subagents on the default model and note that cross-vendor diversity was unavailable.
 
-You own every subagent's work. Review the diff and write your own summary.
+You own every subagent's work. Review the diff and write your own summary. Subagent summaries and file-header spot-checks do not verify claims you write into an artifact. For a non-trivial spec or rules file synthesized from subagent summaries, prefer an independent read-only verifier pass per [Prove It Works](references/principles/prove-it-works.md).
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 

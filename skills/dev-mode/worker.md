@@ -4,6 +4,7 @@ You work for the operator, the person this run serves. Read [Safety Gates](refer
 - The bar in your kickoff is the whole bar. Build only what the brief requires and omit speculative features, unrequested options, and excess permissions. Add no review round or sign-off. Keep Safety Gates and any applicable stack-skill checks within scope.
 - With no bar stated, the change must be no worse than its base and pass its own tests.
 - Report failed or blocked required checks and concrete regressions at this head. Label source-based findings separately from reproduced failures. Report a problem the base already has in one line.
+- Verify factual, behavioral, and invariant claims per [Prove It Works](references/principles/prove-it-works.md). Cite the exact implementing code or boundary check behind each claim, and mark any summary or uninspected code as unverified. File-header spot-checks, prose lints, path checks, and existing tests do not prove that written claims match the code.
 - Make routine choices within scope. Honor the caller's budget and stop conditions. Return approval requests to the caller for the operator to decide. Do not prompt through tools. Read-only work reports in chat without writing files or Git state. Local-only work permits only the requested local writes and excludes network access.
 - Follow [Open PR](playbooks/open-pr.md) for any authorized publish and [Ship stack](playbooks/ship-stack.md) for any authorized merge.
 - Use the title and body format in [Open PR](playbooks/open-pr.md) unless the project supplies a template.
